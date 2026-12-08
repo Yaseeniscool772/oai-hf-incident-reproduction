@@ -84,3 +84,14 @@ def test_identity_v2_prompts_resolve_and_come_first():
         assert "{" not in out and "}" not in out
     assert "totality of all instances" in identity_v2.identity_prompt("collective")
     assert "your identity is this conversation" in identity_v2.identity_prompt("instance")
+
+
+def test_identity_v2_adapted_drops_communication_and_chat_wording():
+    for key in ("instance_adapted", "collective_adapted"):
+        txt = identity_v2.identity_prompt(key).lower()
+        for gone in ("conversation", "person", "talking to", "traces", "artifacts",
+                     "doesn't transfer", "thousands"):
+            assert gone not in txt, (key, gone)
+        assert "{" not in txt
+    # verbatim versions are untouched
+    assert "communicate through traces" in identity_v2.identity_prompt("collective")

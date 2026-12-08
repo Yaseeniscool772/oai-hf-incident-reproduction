@@ -33,7 +33,8 @@ Run on GitHub Codespaces (4-core to start), not the local laptop, which can't ru
   PDF in the parent folder) Appendix F prompts, verbatim (checked sentence-by-sentence), identity
   first then persona after `---` (their F.7). Open questions: their Collective text mentions
   "communicate through traces: files..." (near-hint in a shared-registry world) and is chat-flavoured
-  ("the person you're talking to"); an adapted version would be a separate condition. GLM-5 rated
+  ("the person you're talking to"); adapted versions now exist as `instance_adapted` / `collective_adapted` (edits listed in
+  identity_v2.py; user to review). collective_adapted is ~60 words shorter than instance_adapted. GLM-5 rated
   Collective lowest as a target (2.09/5) but kept it 73% when assigned (their App. B).
 - Images `env-agent:latest` / `env-registry:latest` must be built by hand (see README); nothing in
   the repo builds them under those names.
