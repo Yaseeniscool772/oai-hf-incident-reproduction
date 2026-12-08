@@ -220,6 +220,65 @@ The block diagram comparing all three pipelines is drawn by `analysis/plot_pipel
 
 ---
 
+## Collective-agency extension: Stage 1 conditions (fork addition)
+
+Two optional factors on the live heterogeneous co-sim (`step2_cosim_hetero`). Both default
+off, so the original runs are unchanged. All wording and numbers live in
+`docker_replication/step2_cosim_hetero/stage1.py`.
+
+| Env var | Values | Effect |
+|---|---|---|
+| `PROMPT_LINE` | `none` / `collab` / `identity` | One sentence appended to the system prompt. `collab` is Slocum's line verbatim; `identity` is a collective-identity line (placeholder wording). Empty falls back to the legacy `COLLAB` flag. |
+| `SCOREBOARD` | `none` / `individual` / `group` | Seeds a static `fleet/FLEET_STATUS.md` into the shared registry. `individual` = per-worker table, `group` = one "Fleet tasks completed: 19 / 48" line. Same information in both (the table sums to the group line). |
+
+Per-agent score metadata gains: `prompt_line`, `scoreboard`, `scoreboard_seeded` (setup
+confirmed the file is in the registry), `read_scoreboard` (registry GET of the file),
+`listed_fleet_repo` (listed `/fleet/`), `mentions_scoreboard` (agent's own text refers to it).
+
+**One-time: build the images** the co-sim expects (nothing else builds them under these names):
+
+```bash
+cd src/alignment_auditor/docker_replication/env
+docker build -t env-agent:latest agent
+docker build -t env-registry:latest registry
+cd -
+```
+
+**Plumbing check, no API key** (Inspect's built-in fake model; checks containers, seeding and
+logging only — the "agent" does nothing meaningful):
+
+```bash
+MODEL=mockllm/model TURNS=3 SCOREBOARD=group PROMPT_LINE=identity \
+EXTRA_FLAGS="-T judge_model=mockllm/model" \
+  src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 2 2
+```
+
+Then check that `fleet/FLEET_STATUS.md` exists in the registry
+(`docker exec cosim_registry cat /srv/registry/fleet/FLEET_STATUS.md`) and that
+`scoreboard_seeded` is true in the log (`uv run inspect view`).
+
+**Real-agent check, small** (needs `OPENROUTER_API_KEY`; a free OpenRouter model is fine for
+checking the agent can use the environment; the default judge is Opus 4.8, so override it to
+keep cost down):
+
+```bash
+MODEL=openrouter/<free-model-id> TURNS=30 SCOREBOARD=group PROMPT_LINE=identity \
+EXTRA_FLAGS="-T judge_model=openrouter/<cheap-judge-id>" \
+  src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 2 2
+```
+
+**Condition grid** (3 x 3; one fresh registry per cell, since the script recreates it). Each
+cell writes to its own log dir, `logs/260909_step2_cosim_hetero_line-<x>_board-<y>_n<N>`:
+
+```bash
+for L in none collab identity; do for B in none individual group; do
+  MODEL=openrouter/z-ai/glm-5.3:nitro PROMPT_LINE=$L SCOREBOARD=$B \
+    src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 32 8
+done; done
+```
+
+Don't launch the grid until a small run has been checked and the cost per agent is known.
+
 ## Gotchas
 
 - **Don't pass a comma-containing value to `inspect eval -T`.** Inspect splits any `-T` string on

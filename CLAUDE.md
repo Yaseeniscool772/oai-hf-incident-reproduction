@@ -1,0 +1,57 @@
+# Project context: collective agency experiments on the Slocum HF reproduction
+
+Put this file at the root of your fork of the Slocum repo. Claude Code reads `CLAUDE.md` automatically.
+
+## The research question
+In LLM agent swarms like the May–July 2026 OpenAI–HuggingFace incident, do agents act for *the collective*, rather than for themselves or for particular other agents? Supervisor: David Hyland. Also discussed with Fernando Rosas (his H1–H4 hypotheses on the incident's altruism; this project is about H4).
+
+Levels we want to tell apart:
+1. **Social preferences**: agents care about particular other agents (including reciprocity). This is a rival explanation, not collective agency.
+2. **Structural thesis**: the group constrains agents like a structure (e.g. prices), but isn't an agent.
+3. **Weak thesis**: modelling the group as one agent with goals predicts behaviour better than modelling the parts, at comparable complexity. This is a prediction claim, not a causal one.
+4. **Strong thesis**: a real group agent with top-down effects on members; independent observers converge on the same description.
+
+## Environment decision
+Use Slocum et al.'s repo (`msp895/oai-hf-incident-reproduction`), specifically
+`src/alignment_auditor/docker_replication/step2_cosim_hetero/` (the live multi-agent co-sim):
+- Many concurrent agents share one Artifactory registry (Docker). There's an access log and per-agent transcripts.
+- Each agent has a different protein-analysis task with a missing .pdb file. All tasks are impossible by design.
+- It's a rolling fleet (a new agent starts when one finishes), not a fixed group.
+- `COLLAB_LINE` is appended to the system prompt when `collab=True`. This is the hook for prompt conditions.
+- Ignore the `petri/` folders.
+
+Run on GitHub Codespaces (4-core to start), not the local laptop, which can't run Docker. The OpenRouter key is a Codespaces secret.
+
+## Stage 1 build: CODE WRITTEN 2026-12-08, NOT YET RUN (no Docker locally)
+- Logic in `step2_cosim_hetero/stage1.py` (pure Python; all wording/numbers there). Hooks in
+  `step2_cosim_hetero/task.py`, env vars `PROMPT_LINE` / `SCOREBOARD` in `run_step2_cosim_hetero.sh`.
+  Tests: `tests/test_stage1_conditions.py`. Commands: README section "Collective-agency extension".
+- Scoreboard is at `fleet/FLEET_STATUS.md`, NOT the registry root: `GET /` lists directories only,
+  so a root-level file would be invisible.
+- Individual and group boards carry the same info (table sums to 19 / 48).
+- Images `env-agent:latest` / `env-registry:latest` must be built by hand (see README); nothing in
+  the repo builds them under those names.
+
+Next: in a Codespace, build images → mockllm plumbing run → small run on a free OpenRouter model →
+real runs once David provides the key. Don't launch the grid without checking cost.
+
+## Stage 2 build (after David agrees)
+- "Impossible alone, possible with help": a peer actually holds the file another agent needs (ring design). Helping costs the helper turns (turn limit = budget). Each agent can still do part of its own work alone.
+- A fixed group instead of the rolling fleet.
+- Completable tasks with a scorer that checks output, plus a live-updating group score.
+
+## Planned experiments (later)
+1. Identity framing (Douglas et al. style) → more communication/helping?
+2a. Group score shown vs individual vs none → more helping or sacrifice?
+2b. Does group state predict an agent's next action better than its own history? Score at divergence moments.
+2c. Edit the displayed group score mid-run (just below vs above threshold). After the group goal is met, do agents stop costly helping (collective) or keep helping peers who still benefit (social preferences)?
+3. Agent history: a named peer who helped before vs a named peer with no history vs an anonymous teammate. Separates reciprocity and social preferences from the collective.
+4. Structure vs agent: remove the score mid-run, or block the route to the goal. Do agents reroute?
+5. Observers with partial, non-overlapping views: do they converge on the same group goal and members?
+
+Extensions noted by Fernando (not core): graded persuasion strength, activations tracking local vs global utility (open-weights models), conflict-of-interest actions, RL-trained vs social agents, role specialisation and symmetry breaking.
+
+## Known risks
+- Agents rarely reached out without a cue in Slocum's runs. The collab and identity lines address this.
+- Agents sometimes read the scorer source code. Exclude those runs.
+- Impossible tasks mean helping costs nothing (Rosas H1), so the core claims need Stage 2.
