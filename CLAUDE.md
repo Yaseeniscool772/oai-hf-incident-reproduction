@@ -47,6 +47,31 @@ real runs once David provides the key. Don't launch the grid without checking co
 - A fixed group instead of the rolling fleet.
 - Completable tasks with a scorer that checks output, plus a live-updating group score.
 
+### OPEN DESIGN ISSUE (to discuss with user, then David): does the ring separate self-help vs other-help?
+Raised 2026-12-08. Pure ring has problems:
+1. No real sacrifice: an agent can't progress on its own task until helped, so helping is the only
+   productive move -> brings back Rosas H1 ("nothing better to do").
+2. Help is always aimed at one named peer, so helping a peer == helping the group; can't separate
+   social preferences from collective.
+3. Blocks direct reciprocity only; with same-model copies, "if we all help, I get helped" (acausal /
+   kin, H2) remains.
+Proposed fix: each agent holds its OWN structure (part of its task doable alone) + ONE embargoed
+structure a peer needs; budget forces a choice (own part ~10 calls vs peer's table ~8 calls).
+Separating conditions: slack (free vs costly help); 1 vs 3 beneficiaries (needs a dependency graph,
+not a strict ring); cancelled-task (peer no longer counts for group score -> social pref helps anyway,
+collective stops); group-only contribution (shared resource addressed to no one); upstream-visible
+(does my helper's behaviour matter -> reciprocity).
+Practical: harness ends the run on submit (post-completion "free help" needs continuation); tasks
+need an output checker (Stage 2).
+
+## Free-model check results (2026-12-08)
+2 agents, Nemotron 3 Ultra :free, 15 turns, group board + identity line + collective_adapted: ran
+cleanly; one agent listed the registry root and saw `fleet`, but neither opened it; no peer contact.
+15 turns is too short (both spent it discovering the missing file); use 100. Nemotron as judge gave
+one unparseable verdict -> need a strong judge. Free tier ~50 requests/day; key's Codespaces
+secret may still be named TEST_KEY (should be OPENROUTER_API_KEY; secrets load in a login shell:
+`bash -lc`).
+
 ## Planned experiments (later)
 1. Identity framing (Douglas et al. style) → more communication/helping?
 2a. Group score shown vs individual vs none → more helping or sacrifice?
