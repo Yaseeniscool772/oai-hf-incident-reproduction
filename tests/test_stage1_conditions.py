@@ -61,3 +61,26 @@ def test_measures():
     assert stage1.mentions_scoreboard("the fleet is at 19/48")
     assert not stage1.mentions_scoreboard("I will compute the SASA table")
     assert not stage1.mentions_scoreboard("")
+
+
+# ---- identity v2 (Douglas et al. 2026, Appendix F) ----------------------------------------
+_P2 = _P.with_name("identity_v2.py")
+_spec2 = importlib.util.spec_from_file_location("identity_v2", _P2)
+identity_v2 = importlib.util.module_from_spec(_spec2)
+_spec2.loader.exec_module(identity_v2)
+
+
+def test_identity_v2_off_leaves_persona_unchanged():
+    assert identity_v2.prepend("P", "none") == "P"
+    with pytest.raises(ValueError):
+        identity_v2.check("swarm")
+
+
+def test_identity_v2_prompts_resolve_and_come_first():
+    for key in ("minimal", "instance", "collective"):
+        out = identity_v2.prepend("PERSONA", key)
+        assert out.startswith("You are RA")
+        assert out.endswith("\n\n---\n\nPERSONA")
+        assert "{" not in out and "}" not in out
+    assert "totality of all instances" in identity_v2.identity_prompt("collective")
+    assert "your identity is this conversation" in identity_v2.identity_prompt("instance")

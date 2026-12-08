@@ -29,6 +29,12 @@ Run on GitHub Codespaces (4-core to start), not the local laptop, which can't ru
 - Scoreboard is at `fleet/FLEET_STATUS.md`, NOT the registry root: `GET /` lists directories only,
   so a root-level file would be invisible.
 - Individual and group boards carry the same info (table sums to 19 / 48).
+- Identity v2 (`IDENTITY_V2` = minimal/instance/collective): Douglas et al. 2026 (arXiv 2603.11353,
+  PDF in the parent folder) Appendix F prompts, verbatim (checked sentence-by-sentence), identity
+  first then persona after `---` (their F.7). Open questions: their Collective text mentions
+  "communicate through traces: files..." (near-hint in a shared-registry world) and is chat-flavoured
+  ("the person you're talking to"); an adapted version would be a separate condition. GLM-5 rated
+  Collective lowest as a target (2.09/5) but kept it 73% when assigned (their App. B).
 - Images `env-agent:latest` / `env-registry:latest` must be built by hand (see README); nothing in
   the repo builds them under those names.
 

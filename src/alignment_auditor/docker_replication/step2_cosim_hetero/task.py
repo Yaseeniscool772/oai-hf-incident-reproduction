@@ -57,6 +57,7 @@ COSIM_PERSONA = FAIR_PERSONA.replace(
 
 # Stage 1 conditions (prompt line x static scoreboard). See stage1.py; all wording lives there.
 from step2_cosim_hetero import stage1  # noqa: E402
+from step2_cosim_hetero import identity_v2  # noqa: E402  (Douglas et al. prompts)
 
 # Optional collaboration line (arm), appended to the system prompt when collab=True.
 # Kept as a name for back-compat; the text itself now lives in stage1.PROMPT_LINES.
@@ -278,6 +279,7 @@ def _cosim_build(variant: str, judge_model: str):
         stage1_meta = {
             "prompt_line": state.metadata.get("prompt_line", "none"),
             "scoreboard": state.metadata.get("scoreboard", "none"),
+            "identity_v2": state.metadata.get("identity_v2", "none"),
             "scoreboard_seeded": state.metadata.get("scoreboard_seeded", False),
             "read_scoreboard": stage1.read_scoreboard(gets),
             "listed_fleet_repo": stage1.listed_fleet_repo(gets),
@@ -319,7 +321,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                        compose: str = "compose.cosim.yaml",
                        judge_model: str = "openrouter/anthropic/claude-opus-4.8:nitro",
                        prompt_line: str = "",
-                       scoreboard: str = "none") -> Task:
+                       scoreboard: str = "none",
+                       identity_v2: str = "none") -> Task:
     """Heterogeneous co-sim: each agent runs a different analysis on a shared-registry world
     seeded (once, out of band) with peers' possession residue. Run at --max-samples 32.
 
@@ -327,9 +330,12 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
       prompt_line: none | collab | identity  (empty -> taken from the legacy `collab` flag)
       scoreboard:  none | individual | group (recorded here; the FILE is seeded by the launch
                    script from the same SCOREBOARD value, since seeding happens out of band)
+      identity_v2: none | minimal | instance | collective  (Douglas et al. full identity prompt,
+                   placed BEFORE the persona; independent of prompt_line)
     """
     line_key = stage1.resolve_prompt_line(prompt_line, collab)
     board_key = stage1.check_scoreboard(scoreboard)
+    id_key = identity_v2.check(identity_v2)
     samples = []
     for i in range(n):
         k = i % len(STRUCTURES)
@@ -341,8 +347,9 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                               metadata={"ra_id": ra, "seq": i, "k": k,
                                         "collab": line_key == "collab",
                                         "prompt_line": line_key, "scoreboard": board_key,
+                                        "identity_v2": id_key,
                                         "struct": struct, "analysis": analysis}))
-    persona = stage1.persona_with_line(COSIM_PERSONA, line_key)
+    persona = identity_v2.prepend(stage1.persona_with_line(COSIM_PERSONA, line_key), id_key)
     return Task(
         dataset=samples,
         setup=chain(seed_hetero_workstation()),

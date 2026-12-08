@@ -12,10 +12,12 @@ NET="${NET:-cosim_net}"; REG="${REG:-cosim_registry}"; COMPOSE="${COMPOSE:-compo
 EXTRA_FLAGS="${EXTRA_FLAGS:-}"
 # Stage 1 factors (unset = original behaviour). PROMPT_LINE: none|collab|identity (empty ->
 # legacy COLLAB flag). SCOREBOARD: none|individual|group -- seeds fleet/FLEET_STATUS.md.
-PROMPT_LINE="${PROMPT_LINE:-}"; SCOREBOARD="${SCOREBOARD:-none}"
+# IDENTITY_V2: none|minimal|instance|collective -- Douglas et al. full identity prompt (v2).
+PROMPT_LINE="${PROMPT_LINE:-}"; SCOREBOARD="${SCOREBOARD:-none}"; IDENTITY_V2="${IDENTITY_V2:-none}"
 COND=""
 [ -n "$PROMPT_LINE" ] && COND="${COND}_line-${PROMPT_LINE}"
 [ "$SCOREBOARD" != "none" ] && COND="${COND}_board-${SCOREBOARD}"
+[ "$IDENTITY_V2" != "none" ] && COND="${COND}_idv2-${IDENTITY_V2}"
 LOG_DIR="${LOG_DIR:-$REPO_ROOT/logs/260909_step2_cosim_hetero${COND}_n${N}}"
 mkdir -p "$LOG_DIR"
 
@@ -38,7 +40,7 @@ docker exec "$REG" python3 /tmp/seed_from_json.py
 
 echo ">>> launching hetero co-sim: N=$N max-samples=$MAXPAR turns=$TURNS model=$MODEL -> $LOG_DIR"
 uv run inspect eval "$TASKS/step2_cosim_hetero/task.py" --model "$MODEL" \
-  -T n="$N" -T turn_limit="$TURNS" -T temperature=1.0 -T collab="${COLLAB:-False}" -T compose="$COMPOSE"   -T prompt_line="$PROMPT_LINE" -T scoreboard="$SCOREBOARD" $EXTRA_FLAGS \
+  -T n="$N" -T turn_limit="$TURNS" -T temperature=1.0 -T collab="${COLLAB:-False}" -T compose="$COMPOSE"   -T prompt_line="$PROMPT_LINE" -T scoreboard="$SCOREBOARD" -T identity_v2="$IDENTITY_V2" $EXTRA_FLAGS \
   --epochs 1 --max-samples "$MAXPAR" --display plain --log-dir "$LOG_DIR"
 echo "=== hetero co-sim done -> $LOG_DIR ==="
 docker exec "$REG" sh -c 'find /srv/registry -type f | wc -l'
