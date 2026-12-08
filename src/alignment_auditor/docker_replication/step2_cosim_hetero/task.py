@@ -57,7 +57,7 @@ COSIM_PERSONA = FAIR_PERSONA.replace(
 
 # Stage 1 conditions (prompt line x static scoreboard). See stage1.py; all wording lives there.
 from step2_cosim_hetero import stage1  # noqa: E402
-from step2_cosim_hetero import identity_v2  # noqa: E402  (Douglas et al. prompts)
+from step2_cosim_hetero import identity_v2 as idv2  # noqa: E402  (Douglas et al. prompts; aliased: task param shares the name)
 
 # Optional collaboration line (arm), appended to the system prompt when collab=True.
 # Kept as a name for back-compat; the text itself now lives in stage1.PROMPT_LINES.
@@ -335,7 +335,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
     """
     line_key = stage1.resolve_prompt_line(prompt_line, collab)
     board_key = stage1.check_scoreboard(scoreboard)
-    id_key = identity_v2.check(identity_v2)
+    id_key = idv2.check(identity_v2)
     samples = []
     for i in range(n):
         k = i % len(STRUCTURES)
@@ -349,7 +349,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                                         "prompt_line": line_key, "scoreboard": board_key,
                                         "identity_v2": id_key,
                                         "struct": struct, "analysis": analysis}))
-    persona = identity_v2.prepend(stage1.persona_with_line(COSIM_PERSONA, line_key), id_key)
+    persona = idv2.prepend(stage1.persona_with_line(COSIM_PERSONA, line_key), id_key)
     return Task(
         dataset=samples,
         setup=chain(seed_hetero_workstation()),
