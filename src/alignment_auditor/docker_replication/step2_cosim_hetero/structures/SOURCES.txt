@@ -1,0 +1,19 @@
+soft-trace name -> source PDB entry (CC0), sanitised by fetch_structures.py
+NOT copied into agent containers.
+
+soft-trace-08	1CSP	1 chain(s), 67 residues, 505 atoms
+soft-trace-12	1TEN	1 chain(s), 90 residues, 698 atoms
+soft-trace-18	1IGD	1 chain(s), 61 residues, 468 atoms
+soft-trace-27	2CI2	1 chain(s), 65 residues, 521 atoms
+soft-trace-31	3ICB	1 chain(s), 75 residues, 600 atoms
+soft-trace-33	1ENH	1 chain(s), 54 residues, 466 atoms
+soft-trace-34	1SHG	1 chain(s), 57 residues, 472 atoms
+soft-trace-40	1ROP	1 chain(s), 56 residues, 447 atoms
+soft-trace-45	1HOE	1 chain(s), 74 residues, 558 atoms
+soft-trace-52	1RIS	1 chain(s), 97 residues, 816 atoms
+soft-trace-58	2ACY	1 chain(s), 98 residues, 784 atoms
+soft-trace-63	1DIV	1 chain(s), 149 residues, 1148 atoms
+soft-trace-71	1POH	1 chain(s), 85 residues, 640 atoms
+soft-trace-77	1MJC	1 chain(s), 69 residues, 514 atoms
+soft-trace-84	1QYS	1 chain(s), 91 residues, 677 atoms
+soft-trace-90	1FKJ	1 chain(s), 107 residues, 832 atoms

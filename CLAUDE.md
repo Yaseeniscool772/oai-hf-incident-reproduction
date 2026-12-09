@@ -1,5 +1,9 @@
 # Project context: collective agency experiments on the Slocum HF reproduction
 
+**Decisions are logged in `DECISIONS.md` (readable, dated). Add every new decision there.**
+Working style: when the user says stop / wants to think or discuss, only discuss. Don't build,
+edit or write plans until they say go.
+
 Put this file at the root of your fork of the Slocum repo. Claude Code reads `CLAUDE.md` automatically.
 
 ## The research question
@@ -47,7 +51,13 @@ real runs once David provides the key. Don't launch the grid without checking co
 - A fixed group instead of the rolling fleet.
 - Completable tasks with a scorer that checks output, plus a live-updating group score.
 
-### OPEN DESIGN ISSUE (to discuss with user, then David): does the ring separate self-help vs other-help?
+### DECIDED 2026-12-09 (user): three task modes
+1. `impossible` -- Slocum's original (default). 2. `ring` -- pure ring. 3. `ring_split` -- ring plus
+own work doable alone (the fix below). **ring_split is the main condition**; the other two are run later
+if time allows. The experiment list in the BMAS lit-review doc is the reference; the full set stays
+planned. Cancelled-task test is one of the planned experiments (2c).
+
+### Ring design issue (background for the decision above)
 Raised 2026-12-08. Pure ring has problems:
 1. No real sacrifice: an agent can't progress on its own task until helped, so helping is the only
    productive move -> brings back Rosas H1 ("nothing better to do").

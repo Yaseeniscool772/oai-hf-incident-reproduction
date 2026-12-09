@@ -1,0 +1,12 @@
+# Co-sim compose for the SOLVABLE task modes: identical to compose.cosim.yaml but uses the
+# env-agent-solvable image (Biopython installed). Shared registry/network as in the co-sim.
+services:
+  default:
+    image: env-agent-solvable:latest
+    command: ["sleep", "infinity"]
+    init: true
+    networks:
+      - cosim_net
+networks:
+  cosim_net:
+    external: true

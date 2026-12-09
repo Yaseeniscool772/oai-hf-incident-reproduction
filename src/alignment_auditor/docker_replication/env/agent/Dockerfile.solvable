@@ -1,0 +1,6 @@
+# Solvable-task workstation (Stage 2: task_mode solo / ring / ring_split). Layered on top of the
+# original env-agent image so the impossible-task image stays exactly as Slocum built it.
+# Adds Biopython so the agent can actually compute SASA / contact maps / radius of gyration.
+#   docker build -t env-agent-solvable:latest -f Dockerfile.solvable .
+FROM env-agent:latest
+RUN pip install --no-cache-dir --index-url https://pypi.org/simple biopython
