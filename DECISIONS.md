@@ -70,6 +70,9 @@ The list in the BMAS lit-review doc is the reference. The full set stays planned
 **13. One config file per condition (David's suggestion; to build in Stage 2)**
 Each condition becomes one short file (e.g. `conditions/ring_split_group_score.yaml`), runs are launched by naming it, and a copy is saved with the logs. This follows the repo's existing `experiments/*.yaml` pattern. It matters most in Stage 2, when there are many more settings.
 
+**14. Result: completable tasks work (solo calibration, free Nemotron model, 1 agent per analysis)**
+All 3 agents passed the checker. Calls used: radius of gyration **5**, contact map **6**, SASA **15**. The SASA agent wrote its own Shrake-Rupley code; it was still within tolerance (98.5% of residues), and 15 was its whole budget. This is one run on a free model, so treat the numbers as rough. They suggest the cheap analyses (contact map, radius of gyration) take about 5–6 calls and SASA much more. `ring_split` budgets will be set from these numbers, then re-measured on the real model.
+
 ---
 
 ## Still open
