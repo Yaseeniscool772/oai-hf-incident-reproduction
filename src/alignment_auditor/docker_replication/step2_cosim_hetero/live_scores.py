@@ -83,6 +83,8 @@ def _write_registry(path: str, body: str) -> None:
 async def publish_shared(scoreboard: str, shown: tuple[int, int] | None = None) -> None:
     """Rewrite the shared fleet file from RUN_STATE (group / individual conditions).
     `shown` overrides the group numbers (board_control=set)."""
+    if shown is None and _CLOCK["shared_done"]:
+        return   # board already frozen / removed / set: a late-starting agent must not undo it
     if scoreboard == "group":
         done, total = shown or _real_group()
         body = stage1.live_group_body(done, total, _stamp())
