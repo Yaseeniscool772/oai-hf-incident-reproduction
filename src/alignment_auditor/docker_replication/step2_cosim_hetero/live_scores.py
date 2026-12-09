@@ -103,6 +103,10 @@ async def update_once(state: TaskState) -> None:
 @solver
 def with_live_scores(inner: Solver, interval: float = POLL_SECONDS) -> Solver:
     """Run `inner` (the agent) with the watcher alongside; one final update at the end."""
+    from inspect_ai.agent import as_solver, is_agent
+    if is_agent(inner):            # solver_for("react") returns an Agent, not a Solver
+        inner = as_solver(inner)
+
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         async def loop():
             while True:
