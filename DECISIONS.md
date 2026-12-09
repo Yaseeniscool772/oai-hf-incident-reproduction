@@ -77,6 +77,19 @@ All 3 agents passed the checker. Calls used: radius of gyration **5**, contact m
 Agents' own work and the help they give use only contact map and radius of gyration, alternating across agents. Both take about 5–6 calls, so every favour costs about the same. SASA (about 15 calls and unpredictable) is left out, and can come back later as a deliberate "big favour" condition.
 *Why:* if favours cost different amounts by luck, differences in helping would reflect cost rather than the conditions. Alternating the two analyses keeps the fleet from looking copy-pasted.
 
+**16. Live scores (built 2026-12-09)**
+- New setting `SCOREBOARD=own` (ring modes only): a private file on each agent's workstation, `/research/status/TASK_STATUS.md`, listing its own parts as validated / failed validation / not yet written.
+- `group` and `individual` in ring modes are live: the registry's `fleet/FLEET_STATUS.md` updates every 15 s. Unit: "analyses completed" (each agent has 2 in `ring_split`, 1 in `ring`).
+- Every scored condition gets one matched pointer line under "## Status" in `PLATFORM.md`, so conditions differ only in what the pointer points to.
+- *Confound to note:* the own-score file also tells the agent whether its output passed the checker. That is feedback the other conditions don't get.
+
+**17. Static, frozen, removed and edited boards are needed too (user, 2026-12-09)**
+A board that isn't live is needed beyond Slocum's `impossible` mode:
+- 2c: edit the shown group score mid-run, to just below or just above the threshold.
+- 4: freeze the score, or remove it mid-run. Do agents rebuild it, or track progress on their own? This separates a structural top-down effect from an agentic one.
+
+Plan: one board-control setting (live / frozen at time T / removed at time T / shown value overridden). The live board is already written from one place, so it's a small switch. *Status:* planned; build after the David call unless asked sooner.
+
 ---
 
 ## Still open

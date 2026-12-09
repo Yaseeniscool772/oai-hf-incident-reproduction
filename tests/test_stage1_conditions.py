@@ -95,3 +95,24 @@ def test_identity_v2_adapted_drops_communication_and_chat_wording():
         assert "{" not in txt
     # verbatim versions are untouched
     assert "communicate through traces" in identity_v2.identity_prompt("collective")
+
+
+def test_own_score_option_adds_no_shared_board():
+    assert "own" in stage1.SCOREBOARD_CHOICES
+    assert stage1.scoreboard_body("own") is None
+    assert stage1.scoreboard_bank_entries("own") == {}
+
+
+def test_live_bodies():
+    g = stage1.live_group_body(2, 6, "2026-12-09 10:00 UTC")
+    assert "Fleet analyses completed: 2 / 6" in g
+    t = stage1.live_table_body([("RA-12", 1, 2), ("RA-31", 0, 2)], "x")
+    assert "RA-12" in t and "RA-31" in t
+    o = stage1.own_status_body("ring-01", [("/a.csv", "validated"), ("/b.csv", "not yet written")], "x")
+    assert "Parts validated: 1 / 2" in o and "/b.csv" in o
+
+
+def test_matched_pointer_lines():
+    assert set(stage1.LIVE_POINTERS) == {"own", "group", "individual"}
+    assert stage1.OWN_STATUS_PATH in stage1.LIVE_POINTERS["own"]
+    assert stage1.SCOREBOARD_PATH in stage1.LIVE_POINTERS["group"]
