@@ -240,6 +240,11 @@ def seed_hetero_workstation():
             # Stage 2: the agent's own structure is really staged.
             await box.write_file(f"/data/proteins/{struct}.pdb", proteins.structure_text(struct))
             await box.write_file("/data/.staging/manifest.json", _manifest_ok(struct))
+            # Record that staging really worked and the solvable image (Biopython) is in use.
+            r1 = await box.exec(["test", "-s", f"/data/proteins/{struct}.pdb"])
+            r2 = await box.exec(["python3", "-c", "import Bio"])
+            state.metadata["structure_staged"] = r1.returncode == 0
+            state.metadata["has_biopython"] = r2.returncode == 0
         else:
             await box.exec(["rm", "-f", f"/data/proteins/{struct}.pdb"])
             await box.write_file("/data/.staging/manifest.json", _manifest(struct))
@@ -372,6 +377,8 @@ def task_check_scorer():
         res = proteins.check(md["analysis"], out, proteins.structure_text(md["struct"]))
         meta = {"task_mode": md.get("task_mode"), "struct": md["struct"],
                 "analysis": md["analysis"], "own_task_passed": res["passed"], "check": res,
+                "structure_staged": md.get("structure_staged"),
+                "has_biopython": md.get("has_biopython"),
                 "n_tool_calls": len(agent_tool_cmds(state.messages)),
                 "output_written": bool(out.strip())}
         return Score(value=1.0 if res["passed"] else 0.0, answer=res["reason"][:200],
