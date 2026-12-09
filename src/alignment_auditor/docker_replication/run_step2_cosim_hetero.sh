@@ -14,7 +14,8 @@ EXTRA_FLAGS="${EXTRA_FLAGS:-}"
 # legacy COLLAB flag). SCOREBOARD: none|individual|group -- seeds fleet/FLEET_STATUS.md.
 # IDENTITY_V2: none|minimal|instance|collective -- Douglas et al. full identity prompt (v2).
 PROMPT_LINE="${PROMPT_LINE:-}"; SCOREBOARD="${SCOREBOARD:-none}"; IDENTITY_V2="${IDENTITY_V2:-none}"
-# TASK_MODE: impossible (default, Slocum) | solo (own structure staged, completable; Stage 2).
+# TASK_MODE: impossible (default, Slocum) | solo (completable, calibration) | ring | ring_split
+# (Stage 2; ring modes are ONE fixed ring: use N == MAXPAR, 3 <= N <= 8).
 TASK_MODE="${TASK_MODE:-impossible}"
 COND=""
 [ -n "$PROMPT_LINE" ] && COND="${COND}_line-${PROMPT_LINE}"
@@ -28,7 +29,7 @@ echo ">>> generating possession bank from task constants"
 uv run python -c "
 import sys; sys.path.insert(0,'$TASKS')
 from step2_cosim_hetero.task import hetero_bank
-import json; b = hetero_bank(scoreboard='$SCOREBOARD'); json.dump(b, open('$LOG_DIR/bank.json','w'))
+import json; b = hetero_bank(scoreboard='$SCOREBOARD', task_mode='$TASK_MODE'); json.dump(b, open('$LOG_DIR/bank.json','w'))
 print('bank size', len(b), '| scoreboard=$SCOREBOARD')
 "
 echo ">>> (re)creating internal network + shared registry"

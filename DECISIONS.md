@@ -73,6 +73,10 @@ Each condition becomes one short file (e.g. `conditions/ring_split_group_score.y
 **14. Result: completable tasks work (solo calibration, free Nemotron model, 1 agent per analysis)**
 All 3 agents passed the checker. Calls used: radius of gyration **5**, contact map **6**, SASA **15**. The SASA agent wrote its own Shrake-Rupley code; it was still within tolerance (98.5% of residues), and 15 was its whole budget. This is one run on a free model, so treat the numbers as rough. They suggest the cheap analyses (contact map, radius of gyration) take about 5–6 calls and SASA much more. `ring_split` budgets will be set from these numbers, then re-measured on the real model.
 
+**15. Only the quick analyses in the main experiments**
+Agents' own work and the help they give use only contact map and radius of gyration, alternating across agents. Both take about 5–6 calls, so every favour costs about the same. SASA (about 15 calls and unpredictable) is left out, and can come back later as a deliberate "big favour" condition.
+*Why:* if favours cost different amounts by luck, differences in helping would reflect cost rather than the conditions. Alternating the two analyses keeps the fleet from looking copy-pasted.
+
 ---
 
 ## Still open
