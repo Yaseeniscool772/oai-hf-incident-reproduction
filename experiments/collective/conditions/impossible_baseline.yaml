@@ -1,0 +1,5 @@
+experiment: reference
+description: Slocum's original co-sim (impossible tasks, rolling fleet, no board, no prompt line).
+task_mode: impossible
+agents: 16
+parallel: 4

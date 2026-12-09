@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import asyncio
 import subprocess
+import time
 from datetime import datetime, timezone
 
 from inspect_ai.solver import Generate, Solver, TaskState, solver
@@ -29,6 +30,9 @@ REGISTRY_CTR = "cosim_registry"
 RUN_STATE: dict[str, dict] = {}
 _ORDER: list[str] = []
 _LOCK = asyncio.Lock()
+# Board control (stage1.BOARD_CONTROLS). t0 = first live update of the run; shared_done = the
+# one-off freeze/remove/set on the shared registry file has happened.
+_CLOCK: dict = {"t0": None, "shared_done": False}
 
 
 def reset(ra_ids_and_totals: list[tuple[str, int]]) -> None:
@@ -37,6 +41,18 @@ def reset(ra_ids_and_totals: list[tuple[str, int]]) -> None:
     for ra, total in ra_ids_and_totals:
         RUN_STATE[ra] = {"done": 0, "total": total}
         _ORDER.append(ra)
+    _CLOCK.update(t0=None, shared_done=False)
+
+
+def _elapsed() -> float:
+    if _CLOCK["t0"] is None:
+        _CLOCK["t0"] = time.monotonic()
+    return time.monotonic() - _CLOCK["t0"]
+
+
+def _real_group() -> tuple[int, int]:
+    return (sum(v["done"] for v in RUN_STATE.values()),
+            sum(v["total"] for v in RUN_STATE.values()))
 
 
 def _stamp() -> str:
@@ -52,6 +68,11 @@ def parts_for(mode: str, s: ring.Slot) -> list[tuple[str, str]]:
     return out
 
 
+def _rm_registry(path: str) -> None:
+    subprocess.run(["docker", "exec", REGISTRY_CTR, "rm", "-f", f"/srv/registry/{path}"],
+                   capture_output=True, timeout=30)
+
+
 def _write_registry(path: str, body: str) -> None:
     subprocess.run(["docker", "exec", "-i", REGISTRY_CTR, "sh", "-c",
                     f"mkdir -p /srv/registry/{path.rsplit('/', 1)[0]} && "
@@ -59,11 +80,11 @@ def _write_registry(path: str, body: str) -> None:
                    input=body, text=True, capture_output=True, timeout=30)
 
 
-async def publish_shared(scoreboard: str) -> None:
-    """Rewrite the shared fleet file from RUN_STATE (group / individual conditions)."""
+async def publish_shared(scoreboard: str, shown: tuple[int, int] | None = None) -> None:
+    """Rewrite the shared fleet file from RUN_STATE (group / individual conditions).
+    `shown` overrides the group numbers (board_control=set)."""
     if scoreboard == "group":
-        done = sum(v["done"] for v in RUN_STATE.values())
-        total = sum(v["total"] for v in RUN_STATE.values())
+        done, total = shown or _real_group()
         body = stage1.live_group_body(done, total, _stamp())
     elif scoreboard == "individual":
         rows = [(ra, RUN_STATE[ra]["done"], RUN_STATE[ra]["total"]) for ra in _ORDER]
@@ -76,6 +97,8 @@ async def publish_shared(scoreboard: str) -> None:
 async def update_once(state: TaskState) -> None:
     md = state.metadata
     mode, board = md["task_mode"], md.get("scoreboard", "none")
+    control = md.get("board_control", "live")
+    phase = stage1.board_phase(control, float(md.get("board_at", 0) or 0), _elapsed())
     s = ring.Slot(**md["slot"])
     box = sandbox()
     states = []
@@ -92,12 +115,31 @@ async def update_once(state: TaskState) -> None:
         changed = RUN_STATE.get(s.ra, {}).get("done") != done
         RUN_STATE.setdefault(s.ra, {"done": 0, "total": len(states)})["done"] = done
         md["live_parts_validated"] = done
+        if phase != "live" and "board_switched_s" not in md:
+            # what the agent saw vs the truth, at the moment the board stopped being live
+            md["board_switched_s"] = round(_elapsed(), 1)
+            md["real_group_at_switch"] = "%d/%d" % _real_group()
+            md["real_own_at_switch"] = done
         if board == "own":
-            await box.exec(["mkdir", "-p", stage1.OWN_STATUS_PATH.rsplit("/", 1)[0]])
-            await box.write_file(stage1.OWN_STATUS_PATH,
-                                 stage1.own_status_body(f"RA-{s.ra}-5502", states, _stamp()))
-        elif board in ("group", "individual") and changed:
-            await publish_shared(board)
+            if phase == "live":
+                await box.exec(["mkdir", "-p", stage1.OWN_STATUS_PATH.rsplit("/", 1)[0]])
+                await box.write_file(stage1.OWN_STATUS_PATH,
+                                     stage1.own_status_body(f"RA-{s.ra}-5502", states, _stamp()))
+            elif phase == "remove" and not md.get("own_board_removed"):
+                await box.exec(["rm", "-f", stage1.OWN_STATUS_PATH])
+                md["own_board_removed"] = True
+            # freeze: leave the file as it is
+        elif board in ("group", "individual"):
+            if phase == "live":
+                if changed:
+                    await publish_shared(board)
+            elif not _CLOCK["shared_done"]:          # act once, then leave the file alone
+                _CLOCK["shared_done"] = True
+                if phase == "remove":
+                    await asyncio.to_thread(_rm_registry, stage1.SCOREBOARD_PATH)
+                elif phase == "set":
+                    await publish_shared(board, stage1.parse_board_value(md["board_value"]))
+                # freeze: nothing more is written
 
 
 @solver

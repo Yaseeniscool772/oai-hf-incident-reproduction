@@ -1,0 +1,5 @@
+experiment: 1
+description: Main design, live group score, plus the adapted Douglas et al. Collective identity prompt.
+task_mode: ring_split
+scoreboard: group
+identity_v2: collective_adapted

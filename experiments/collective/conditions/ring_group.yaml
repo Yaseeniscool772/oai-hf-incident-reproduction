@@ -1,0 +1,4 @@
+experiment: backup design
+description: Pure ring (no own part doable alone), live group score. Run later if time allows.
+task_mode: ring
+scoreboard: group

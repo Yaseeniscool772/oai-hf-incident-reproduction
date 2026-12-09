@@ -1,0 +1,4 @@
+experiment: 2a
+description: Main design, shared live group score ("Fleet analyses completed X / N").
+task_mode: ring_split
+scoreboard: group

@@ -1,0 +1,4 @@
+experiment: 2a
+description: Main design, shared live table of every worker's score.
+task_mode: ring_split
+scoreboard: individual

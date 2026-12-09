@@ -1,0 +1,7 @@
+experiment: 2c
+description: Shown group score is set to just below target partway through (real progress keeps being scored).
+task_mode: ring_split
+scoreboard: group
+board_control: set
+board_at: 600   # placeholder: set after timing a real run
+board_value: "7/8"   # 4 agents x 2 analyses = 8

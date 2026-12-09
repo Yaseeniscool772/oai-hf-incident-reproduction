@@ -168,3 +168,49 @@ def mentions_scoreboard(assistant_text: str) -> bool:
         return True
     done, target = scoreboard_totals()
     return re.search(rf"\b{done}\s*/\s*{target}\b", assistant_text) is not None
+
+
+# ---------------------------------------------------------------------------------------------
+# Board control (decision 17): what happens to the shown score mid-run. Needed for
+# experiment 2c (edit the shown group score) and experiment 4 (freeze / remove the score: do
+# agents rebuild it or track progress themselves?). The REAL scores are always still tracked
+# and scored; only what agents SEE changes. Time is counted from the first live-score update
+# of the run (all ring agents start together), in seconds.
+#   live    normal live updates (default)
+#   freeze  after BOARD_AT seconds, stop updating: the file stays, showing its last value
+#   remove  after BOARD_AT seconds, delete the file once (an agent may then rebuild it)
+#   set     after BOARD_AT seconds, show BOARD_VALUE ("done/total") once and stop updating.
+#           Group board only.
+# freeze / remove / set act ONCE, so anything an agent writes afterwards is left alone.
+# ---------------------------------------------------------------------------------------------
+BOARD_CONTROLS = ("live", "freeze", "remove", "set")
+
+
+def parse_board_value(value: str) -> tuple[int, int]:
+    try:
+        done, total = (int(x) for x in str(value).strip().split("/"))
+    except ValueError:
+        raise ValueError(f"board_value must look like '5/6', got {value!r}") from None
+    if not (0 <= done <= total and total > 0):
+        raise ValueError(f"board_value needs 0 <= done <= total, total > 0; got {value!r}")
+    return done, total
+
+
+def check_board_control(control: str | None, at_s: float, value: str, scoreboard: str) -> str:
+    key = (control or "live").strip().lower()
+    if key not in BOARD_CONTROLS:
+        raise ValueError(f"board_control must be one of {BOARD_CONTROLS}, got {key!r}")
+    if key != "live" and scoreboard == "none":
+        raise ValueError("board_control needs a scoreboard (own / individual / group)")
+    if key != "live" and at_s < 0:
+        raise ValueError("board_at must be >= 0 seconds")
+    if key == "set":
+        if scoreboard != "group":
+            raise ValueError("board_control=set only works with scoreboard=group")
+        parse_board_value(value)
+    return key
+
+
+def board_phase(control: str, at_s: float, elapsed_s: float) -> str:
+    """'live' until the switch time, then the control's name."""
+    return "live" if control == "live" or elapsed_s < at_s else control

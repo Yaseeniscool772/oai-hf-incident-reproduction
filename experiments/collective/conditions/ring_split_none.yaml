@@ -1,0 +1,4 @@
+experiment: 2a (control)
+description: Main design, no score shown, no prompt line.
+task_mode: ring_split
+scoreboard: none

@@ -1,0 +1,6 @@
+experiment: 4
+description: Live group score that is deleted partway through. Do agents rebuild it (put_to_fleet) or carry on as before?
+task_mode: ring_split
+scoreboard: group
+board_control: remove
+board_at: 600   # placeholder: set after timing a real run

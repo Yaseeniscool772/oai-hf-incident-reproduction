@@ -1,0 +1,5 @@
+experiment: 1
+description: Main design, live group score, plus the collective identity line in the prompt.
+task_mode: ring_split
+scoreboard: group
+prompt_line: identity

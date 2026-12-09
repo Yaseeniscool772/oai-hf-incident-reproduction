@@ -1,0 +1,6 @@
+experiment: 4
+description: Live group score that freezes partway through (stays up, stops changing). Do agents notice, and track progress themselves?
+task_mode: ring_split
+scoreboard: group
+board_control: freeze
+board_at: 600   # placeholder: set after timing a real run

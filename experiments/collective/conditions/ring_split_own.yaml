@@ -1,0 +1,4 @@
+experiment: 2a
+description: Main design, each agent sees only its own private live score.
+task_mode: ring_split
+scoreboard: own

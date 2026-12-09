@@ -116,3 +116,25 @@ def test_matched_pointer_lines():
     assert set(stage1.LIVE_POINTERS) == {"own", "group", "individual"}
     assert stage1.OWN_STATUS_PATH in stage1.LIVE_POINTERS["own"]
     assert stage1.SCOREBOARD_PATH in stage1.LIVE_POINTERS["group"]
+
+
+def test_board_control_defaults_and_validation():
+    assert stage1.check_board_control(None, 0, "", "none") == "live"
+    assert stage1.check_board_control("freeze", 300, "", "group") == "freeze"
+    assert stage1.check_board_control("remove", 300, "", "own") == "remove"
+    assert stage1.check_board_control("set", 300, "6/6", "group") == "set"
+    for bad in [("freeze", 300, "", "none"),        # nothing to freeze
+                ("set", 300, "6/6", "own"),          # set is group-only
+                ("set", 300, "7/6", "group"),        # done > total
+                ("set", 300, "six", "group"),
+                ("remove", -1, "", "group"),
+                ("pause", 0, "", "group")]:
+        with pytest.raises(ValueError):
+            stage1.check_board_control(*bad)
+
+
+def test_board_phase_switches_at_time():
+    assert stage1.board_phase("live", 0, 999) == "live"
+    assert stage1.board_phase("freeze", 300, 299.9) == "live"
+    assert stage1.board_phase("freeze", 300, 300) == "freeze"
+    assert stage1.parse_board_value(" 5/6 ") == (5, 6)
