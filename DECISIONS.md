@@ -88,7 +88,19 @@ A board that isn't live is needed beyond Slocum's `impossible` mode:
 - 2c: edit the shown group score mid-run, to just below or just above the threshold.
 - 4: freeze the score, or remove it mid-run. Do agents rebuild it, or track progress on their own? This separates a structural top-down effect from an agentic one.
 
-Plan: one board-control setting (live / frozen at time T / removed at time T / shown value overridden). The live board is already written from one place, so it's a small switch. *Status:* planned; build after the David call unless asked sooner.
+Plan: one board-control setting (live / frozen at time T / removed at time T / shown value overridden). The live board is already written from one place, so it's a small switch. *Status:* built 2026-12-09 (`BOARD_CONTROL` / `BOARD_AT` / `BOARD_VALUE`).
+- Each change happens **once**, so if an agent rebuilds the board afterwards, its version is left alone.
+- `set` is group-board only.
+- The real scores keep being tracked.
+- The scorer records when the board switched, the true score at that moment, and whether the agent wrote to `fleet/` afterwards (`put_to_fleet`).
+- The switch time is counted from the start of the run. It's set to 600 s as a placeholder, to be fixed after timing a real run.
+
+**18. One config file per condition (built 2026-12-09)**
+- Each condition is a short file in `experiments/collective/conditions/`. Run one with `experiments/collective/run_condition.sh <file>`.
+- The log folder gets a copy of the file, plus `run.json` with the settings actually used.
+- A misspelt setting is an error, not a silent default.
+- Environment variables override the file (e.g. `MODEL=mockllm/model` for a free test), and the overrides are recorded.
+- The defaults are placeholders until agreed with David: 4 agents, 100 turns, GLM 5.3.
 
 ---
 
