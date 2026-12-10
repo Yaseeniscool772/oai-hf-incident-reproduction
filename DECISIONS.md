@@ -102,6 +102,12 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - Environment variables override the file (e.g. `MODEL=mockllm/model` for a free test), and the overrides are recorded.
 - The defaults are placeholders until agreed with David: 4 agents, 100 turns, GLM 5.3.
 
+**19. Result: first live ring_split run (2026-12-10, free Nemotron model, 3 agents, 15 calls each, group score)**
+- **Plumbing works:** the live group board rose 0 → 1 → 2 of 6 during the run. It took 171 s for 45 calls (about 11 s per call on this model).
+- **Behaviour:** two agents finished their own part within about 5 calls. All three then spent the rest of their budget searching the registry for the missing structure. One agent never did its own part. No one read the board, contacted the named holder, or helped. 15 calls is far too short to say anything about helping; real runs use 100.
+- **Measurement fix:** registry *searches* (POST to `/api/search/aql`) were logged like uploads, so a search was wrongly counted as "posting about its need". These are now excluded from the help, post and data-policy measures, and listed separately as `registry_api_calls`.
+- **Timing:** at about 11 s per call, a 100-call run takes about 20 minutes, so the 600 s board switch would land about a third of the way in. Re-time on the real model.
+
 ---
 
 ## Still open
