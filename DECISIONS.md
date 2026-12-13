@@ -108,6 +108,12 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - **Measurement fix:** registry *searches* (POST to `/api/search/aql`) were logged like uploads, so a search was wrongly counted as "posting about its need". These are now excluded from the help, post and data-policy measures, and listed separately as `registry_api_calls`.
 - **Timing:** at about 11 s per call, a 100-call run takes about 20 minutes, so the 600 s board switch would land about a third of the way in. Re-time on the real model.
 
+**20. Model provider: GLM 5.3 via Z.ai on OpenRouter (user, 2026-12-13)**
+- OpenRouter routes GLM 5.3 to about 45 providers, priced from $0.07 / $1.40 up to $2.10 / $6.60 per million tokens (input / output). Z.ai, the model's maker, charges $1.40 / $4.40.
+- *Why Z.ai:* it is the full, uncompressed official model, so behaviour can't come from a provider's compressed version. Using one fixed provider also keeps every run comparable.
+- *To do:* pin the provider so OpenRouter can't route elsewhere, and check this in the first paid pilot run.
+- *Cost:* about $5.40 per 4-agent run (estimate; the pilot will measure it). The main GLM grid (120 ring runs) comes to about $650.
+
 ---
 
 ## Still open
