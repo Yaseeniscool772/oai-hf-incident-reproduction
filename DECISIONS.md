@@ -160,7 +160,7 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
   The board's wording states the rule. The per-worker table and a `set` score use the same weighting. A `set` total that doesn't match the real total is now refused when the task is built.
 - *Recorded per agent:* `own_queue_done`, `own_queue_issued`, per-item results, and `queue_events` (when each item was issued and validated, which helps place helping in time).
-- *Pilot condition files:* `pilot_queue_none`, `_group_sum`, `_group_collab`, `_group_weighted`. All use 4 agents, a 24-item queue and 60 calls (placeholder).
+- *Pilot condition files* (renamed the same day for clarity): `pilot_no_score`, `pilot_group_sum`, `pilot_group_collab_only`, `pilot_group_weighted`. All use 4 agents, a 24-item queue and 60 calls (placeholder).
 - *Known limits:*
   - **The queue may be too short.** After the first item an agent can reuse its script, so later items may cost only about 3 calls (read the task, run, check). 24 items × 3 ≈ 72 calls, close to a 60–100 budget, so the ceiling could come back. Fix: fetch more structures (`fetch_structures.py`), or set the budget below the queue in calibration.
   - **The item number shows own progress in every condition** ("Queue item 5 of 24"). This makes the private own-score board add little over no board. It's unavoidable with one-at-a-time issuing.
@@ -169,6 +169,9 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 ---
 
 ## Still open
+
+- **Budget balance (settle in the pilot; user, 2026-12-16):** call budget vs queue length vs calls per own item (falls as scripts get reused) vs cost of a favour. The queue must be impossible to finish, and helping must cost own items without crowding everything out. All current numbers are placeholders.
+- **The queue item number is an implicit individual score (user, 2026-12-16):** "Queue item 5 of 24" shows own progress in every condition. Fine for now. If we later want a condition with no individual measure, hide the item number and the queue length.
 
 - **Instance prompt:** keep or remove its "solidarity" lines (decision 4).
 - **For David:**

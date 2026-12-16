@@ -8,7 +8,7 @@ a file doesn't name keep their defaults. Why each design choice was made is in
 ## Run a condition
 
 ```bash
-experiments/collective/run_condition.sh experiments/collective/conditions/pilot_queue_group_collab.yaml
+experiments/collective/run_condition.sh experiments/collective/conditions/pilot_group_collab_only.yaml
 ```
 
 Logs go to `logs/collective/<condition>_<UTC time>/`, with a copy of the condition file and a
@@ -51,10 +51,21 @@ collaborative part. The weighting of the group score is chosen from these.
 
 | File | Score shown |
 |---|---|
-| `pilot_queue_none` | none (calibration control: adjust `turns` until helping sits in the middle) |
-| `pilot_queue_group_sum` | group: every analysis counts 1 |
-| `pilot_queue_group_collab` | group: only restricted-deposit analyses count |
-| `pilot_queue_group_weighted` | group: own = 1, restricted-deposit = 3 |
+| `pilot_no_score` | none (calibration control: adjust `turns` until helping sits in the middle) |
+| `pilot_group_sum` | group score = plain sum: every analysis counts 1 |
+| `pilot_group_collab_only` | group score counts only the collaborative (restricted-deposit) analyses |
+| `pilot_group_weighted` | group score: own analysis = 1 point, collaborative = 3 points |
+
+All four use the own-task queue (24 items, one at a time), 4 agents and 60 calls.
+
+**To settle in the pilot: the budget balance.** The call budget (`turns`), the queue length
+(`own_queue`), what each own item costs in calls (cheaper once an agent reuses its script) and
+what a favour costs all have to be balanced: the queue must be impossible to finish, and helping
+must cost own items without crowding everything out. The current numbers are placeholders.
+
+**Note: the queue shows own progress.** `CURRENT_TASK.md` says "Queue item 5 of 24", which is
+in effect an individual score visible in every condition. Fine for now; if we later want a
+condition with no individual measure at all, the item number and queue length must be hidden.
 
 **Earlier set (single own part; to be redone on the queue design after the pilot):**
 
