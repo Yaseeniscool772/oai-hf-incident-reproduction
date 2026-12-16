@@ -185,7 +185,13 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
 ## Still open
 
-- **What "below target" should show (user, 2026-12-16):** "one below" (e.g. 15/16) is nearly done, which may relax agents, or make them think one more task finishes it. We want agents working hard, so "far below" (e.g. a quarter of the target) may be better, or both. Also: after `set` the board stops updating, so real progress no longer shows. Consider shifting the shown score by a fixed amount, so it keeps moving.
+- **What "below target" should show (user, 2026-12-16).** "One below" (e.g. 15/16) says the group is nearly done. That may relax agents, or make them think one more task finishes it; we want them working hard. Options:
+  1. **One below** (built: `one_below`): just short of target.
+  2. **Far below:** e.g. a quarter of the target. Signals a lot left to do.
+  3. **Both, as separate conditions:** near vs far is interesting in itself (does closeness to the goal change effort?).
+- **What happens after a score is set (user, 2026-12-16).** At the moment `set` shows the value once and then stops updating, so agents' real progress no longer appears, which may look odd to them. Options:
+  1. **Fixed** (built): the shown value never changes.
+  2. **Shifted:** the shown score = real score + a fixed offset (lower or higher), so it keeps moving with real progress but stays off by the same amount.
 
 - **Identity prompts are tentative (user, 2026-12-16):** the wording of our identity line and of the adapted Douglas et al. prompts is not final.
 
