@@ -10,7 +10,7 @@ yaml = pytest.importorskip("yaml")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src" / "alignment_auditor" / "docker_replication"))
 sys.path.insert(0, str(ROOT / "experiments" / "collective"))
-from step2_cosim_hetero import identity_v2, ring, stage1  # noqa: E402
+from step2_cosim_hetero import identity_v2, proteins, ring, stage1  # noqa: E402
 import load_condition  # noqa: E402
 
 FILES = sorted((ROOT / "experiments" / "collective" / "conditions").glob("*.yaml"))
@@ -43,9 +43,18 @@ def test_condition_is_valid(f, tmp_path):
         assert 3 <= n <= ring.MAX_RING and e["MAXPAR"] == e["N"]   # one fixed ring, all at once
     else:
         assert ctrl == "live" and board != "own"
+    weighting, w = stage1.check_group_weighting(e["GROUP_WEIGHTING"], e["COLLAB_WEIGHT"])
+    q = int(e["OWN_QUEUE"])
+    if q != 1:
+        assert e["TASK_MODE"] == "ring_split"
+        ring.layout(n, sorted(p.stem for p in proteins.STRUCT_DIR.glob("soft-trace-*.pdb")),
+                    list(range(11, 11 + n)), queue_len=q)            # queue fits the structures
+    if weighting != "sum":
+        assert e["TASK_MODE"] in ring.RING_MODES
     if ctrl == "set":                     # the shown total must match the real ring's total
         done, total = stage1.parse_board_value(e["BOARD_VALUE"])
-        assert total == n * (2 if e["TASK_MODE"] == "ring_split" else 1)
+        own = q if e["TASK_MODE"] == "ring_split" else 0
+        assert total == stage1.group_total(n, own, 1, weighting, w)
 
 
 def test_typo_is_an_error_and_env_overrides(tmp_path):

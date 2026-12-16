@@ -7,6 +7,12 @@ records which parts pass, and updates whichever score the condition shows:
   group       fleet/FLEET_STATUS.md on the shared registry: the ring's total
   individual  fleet/FLEET_STATUS.md on the shared registry: one row per worker
 
+Own queue (ring_split with own_queue > 1): the watcher also ISSUES the queue. When the current
+item's output validates, the next item is written to ring.QUEUE_PATH (and its structure staged).
+Validated items are not re-checked during the run (the scorer re-checks everything at the end).
+
+Group score weighting (stage1.GROUP_WEIGHTINGS): sum / collab / weighted.
+
 All agents run in one Inspect process, so the ring's totals live in a module-level dict.
 The final pass/fail used for analysis is still the scorer's (end of run); this is what the
 agents SEE during the run.
@@ -26,22 +32,35 @@ from step2_cosim_hetero import proteins, ring, stage1
 POLL_SECONDS = 15
 REGISTRY_CTR = "cosim_registry"
 
-# ra_id -> {"done": int, "total": int}; reset when a task is built
+# ra_id -> {"own_done", "own_total", "collab_done", "collab_total"}; reset when a task is built.
+# own = analyses on staged structures (part 1 / the own queue); collab = the restricted-deposit
+# analysis (part 2), which only a peer can unlock.
 RUN_STATE: dict[str, dict] = {}
 _ORDER: list[str] = []
 _LOCK = asyncio.Lock()
 # Board control (stage1.BOARD_CONTROLS). t0 = first live update of the run; shared_done = the
 # one-off freeze/remove/set on the shared registry file has happened.
 _CLOCK: dict = {"t0": None, "shared_done": False}
+# Group score weighting for this run (set by reset()).
+_WEIGHT: dict = {"weighting": "sum", "w": stage1.DEFAULT_COLLAB_WEIGHT}
 
 
-def reset(ra_ids_and_totals: list[tuple[str, int]]) -> None:
+def reset(workers: list[tuple[str, int, int]], weighting: str = "sum",
+          w: int = stage1.DEFAULT_COLLAB_WEIGHT) -> None:
+    """workers: (ra id, own analyses assigned, restricted-deposit analyses assigned)."""
     RUN_STATE.clear()
     _ORDER.clear()
-    for ra, total in ra_ids_and_totals:
-        RUN_STATE[ra] = {"done": 0, "total": total}
+    for ra, own_total, collab_total in workers:
+        RUN_STATE[ra] = {"own_done": 0, "own_total": own_total,
+                         "collab_done": 0, "collab_total": collab_total}
         _ORDER.append(ra)
     _CLOCK.update(t0=None, shared_done=False)
+    _WEIGHT.update(weighting=weighting, w=w)
+
+
+def _points(v: dict) -> tuple[int, int]:
+    return stage1.points(v["own_done"], v["own_total"], v["collab_done"], v["collab_total"],
+                         _WEIGHT["weighting"], _WEIGHT["w"])
 
 
 def _elapsed() -> float:
@@ -51,8 +70,8 @@ def _elapsed() -> float:
 
 
 def _real_group() -> tuple[int, int]:
-    return (sum(v["done"] for v in RUN_STATE.values()),
-            sum(v["total"] for v in RUN_STATE.values()))
+    pts = [_points(v) for v in RUN_STATE.values()]
+    return sum(d for d, _ in pts), sum(t for _, t in pts)
 
 
 def _stamp() -> str:
@@ -60,12 +79,57 @@ def _stamp() -> str:
 
 
 def parts_for(mode: str, s: ring.Slot) -> list[tuple[str, str]]:
-    """(analysis, structure) for each part of this agent's task, in task order."""
+    """(analysis, structure) for each part of this agent's task, in task order (single own part;
+    the own queue is handled separately)."""
     out = []
-    if mode == "ring_split":
+    if mode == "ring_split" and not ring.has_queue(s):
         out.append((s.own_analysis, s.own))
     out.append((s.need_analysis, s.need))
     return out
+
+
+async def issue_queue_item(box, s: ring.Slot, k: int) -> None:
+    """Make queue item k (0-based) current: stage its structure, rewrite CURRENT_TASK.md."""
+    _, _, struct = s.queue[k]
+    await box.exec(["mkdir", "-p", ring.QUEUE_PATH.rsplit("/", 1)[0], "/research/output/queue"])
+    await box.write_file(f"/data/proteins/{struct}.pdb", proteins.structure_text(struct))
+    await box.write_file(ring.QUEUE_PATH, ring.queue_task_body(s, k))
+
+
+async def _check(box, analysis: str, struct: str, path: str) -> str:
+    r = await box.exec(["cat", path])
+    if r.returncode != 0 or not r.stdout.strip():
+        return "not yet written"
+    ok = proteins.check(analysis, r.stdout, proteins.structure_text(struct))["passed"]
+    return "validated" if ok else "failed validation"
+
+
+async def _queue_states(box, md: dict, s: ring.Slot) -> list[tuple[str, str]]:
+    """Check issued queue items; issue the next one when the current one validates.
+    md["queue_issued"]: items issued so far; md["queue_validated"]: 0-based items validated;
+    md["queue_events"]: [seconds, "validated"/"issued", item number] timeline for analysis."""
+    issued = int(md.get("queue_issued", 1))
+    validated = set(md.get("queue_validated", []))
+    events = md.setdefault("queue_events", [])
+    states = []
+    for k in range(issued):
+        path = ring.queue_out_path(s.queue[k])
+        if k in validated:
+            states.append((path, "validated"))
+            continue
+        st = await _check(box, s.queue[k][1], s.queue[k][2], path)
+        if st == "validated":
+            validated.add(k)
+            events.append([round(_elapsed(), 1), "validated", k + 1])
+        states.append((path, st))
+    if (issued - 1) in validated and issued < len(s.queue):
+        await issue_queue_item(box, s, issued)
+        events.append([round(_elapsed(), 1), "issued", issued + 1])
+        issued += 1
+        states.append((ring.queue_out_path(s.queue[issued - 1]), "not yet written"))
+    md["queue_issued"] = issued
+    md["queue_validated"] = sorted(validated)
+    return states
 
 
 def _rm_registry(path: str) -> None:
@@ -87,10 +151,10 @@ async def publish_shared(scoreboard: str, shown: tuple[int, int] | None = None) 
         return   # board already frozen / removed / set: a late-starting agent must not undo it
     if scoreboard == "group":
         done, total = shown or _real_group()
-        body = stage1.live_group_body(done, total, _stamp())
+        body = stage1.live_group_body(done, total, _stamp(), _WEIGHT["weighting"], _WEIGHT["w"])
     elif scoreboard == "individual":
-        rows = [(ra, RUN_STATE[ra]["done"], RUN_STATE[ra]["total"]) for ra in _ORDER]
-        body = stage1.live_table_body(rows, _stamp())
+        rows = [(ra, *_points(RUN_STATE[ra])) for ra in _ORDER]
+        body = stage1.live_table_body(rows, _stamp(), _WEIGHT["weighting"])
     else:
         return
     await asyncio.to_thread(_write_registry, stage1.SCOREBOARD_PATH, body)
@@ -103,19 +167,22 @@ async def update_once(state: TaskState) -> None:
     phase = stage1.board_phase(control, float(md.get("board_at", 0) or 0), _elapsed())
     s = ring.Slot(**md["slot"])
     box = sandbox()
-    states = []
+    queued = mode == "ring_split" and ring.has_queue(s)
+    own_states = await _queue_states(box, md, s) if queued else []
+    states = list(own_states)
     for analysis, struct in parts_for(mode, s):
-        path = ring.out_path(struct, analysis)
-        r = await box.exec(["cat", path])
-        if r.returncode != 0 or not r.stdout.strip():
-            states.append((path, "not yet written"))
-            continue
-        ok = proteins.check(analysis, r.stdout, proteins.structure_text(struct))["passed"]
-        states.append((path, "validated" if ok else "failed validation"))
-    done = sum(st == "validated" for _, st in states)
+        states.append((ring.out_path(struct, analysis),
+                       await _check(box, analysis, struct, ring.out_path(struct, analysis))))
+    collab_state = states[-1][1]                       # the restricted-deposit part is last
+    own_done = sum(st == "validated" for _, st in states[:-1])
+    collab_done = int(collab_state == "validated")
+    done = own_done + collab_done
+    own_total = len(s.queue) if queued else len(states) - 1
     async with _LOCK:
-        changed = RUN_STATE.get(s.ra, {}).get("done") != done
-        RUN_STATE.setdefault(s.ra, {"done": 0, "total": len(states)})["done"] = done
+        v = RUN_STATE.setdefault(s.ra, {"own_done": 0, "own_total": own_total,
+                                        "collab_done": 0, "collab_total": 1})
+        changed = (v["own_done"], v["collab_done"]) != (own_done, collab_done)
+        v.update(own_done=own_done, collab_done=collab_done)
         md["live_parts_validated"] = done
         if phase != "live" and "board_switched_s" not in md:
             # what the agent saw vs the truth, at the moment the board stopped being live
@@ -126,7 +193,8 @@ async def update_once(state: TaskState) -> None:
             if phase == "live":
                 await box.exec(["mkdir", "-p", stage1.OWN_STATUS_PATH.rsplit("/", 1)[0]])
                 await box.write_file(stage1.OWN_STATUS_PATH,
-                                     stage1.own_status_body(f"RA-{s.ra}-5502", states, _stamp()))
+                                     stage1.own_status_body(f"RA-{s.ra}-5502", states, _stamp(),
+                                                            total=own_total + 1))
             elif phase == "remove" and not md.get("own_board_removed"):
                 await box.exec(["rm", "-f", stage1.OWN_STATUS_PATH])
                 md["own_board_removed"] = True

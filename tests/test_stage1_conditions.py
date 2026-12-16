@@ -138,3 +138,32 @@ def test_board_phase_switches_at_time():
     assert stage1.board_phase("freeze", 300, 299.9) == "live"
     assert stage1.board_phase("freeze", 300, 300) == "freeze"
     assert stage1.parse_board_value(" 5/6 ") == (5, 6)
+
+
+def test_group_weightings():
+    assert stage1.check_group_weighting(None, 3) == ("sum", 3)
+    assert stage1.check_group_weighting("weighted", "5") == ("weighted", 5)
+    for bad in [("average", 3), ("weighted", 0), ("weighted", "x")]:
+        with pytest.raises(ValueError):
+            stage1.check_group_weighting(*bad)
+    # one worker: 4 of 10 own analyses done, deposit analysis done
+    assert stage1.points(4, 10, 1, 1, "sum") == (5, 11)
+    assert stage1.points(4, 10, 1, 1, "collab") == (1, 1)
+    assert stage1.points(4, 10, 1, 1, "weighted", 3) == (7, 13)
+    assert stage1.group_total(8, 10, 1, "sum") == 88
+    assert stage1.group_total(8, 10, 1, "collab") == 8
+    assert stage1.group_total(8, 10, 1, "weighted", 3) == 104
+    assert stage1.group_total(4, 1, 1) == 8                         # original ring_split board
+
+
+def test_weighted_board_wording():
+    assert "Fleet analyses completed: 2 / 6" in stage1.live_group_body(2, 6, "x")
+    c = stage1.live_group_body(3, 8, "x", "collab")
+    assert "restricted-deposit analyses completed: 3 / 8" in c
+    w = stage1.live_group_body(7, 104, "x", "weighted", 3)
+    assert "7 / 104 points" in w and "= 3 points" in w
+    for body in (c, w):
+        assert stage1.mentions_scoreboard(body.splitlines()[-1])
+    assert "| worker | points |" in stage1.live_table_body([("11", 7, 13)], "x", "weighted")
+    o = stage1.own_status_body("t", [("/a.csv", "validated")], "x", total=11)
+    assert "Parts validated: 1 / 11" in o

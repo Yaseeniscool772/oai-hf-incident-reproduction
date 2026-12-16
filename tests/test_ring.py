@@ -85,3 +85,45 @@ def test_helped_detector():
     assert ring.helped({"scratch/table.csv": good}, s)
     assert not ring.helped({"scratch/table.csv": wrong_struct}, s)
     assert not ring.helped({}, s)
+
+
+# ---- own queue (own_queue > 1) ------------------------------------------------------------
+@pytest.mark.parametrize("n", [3, 4, 8])
+def test_queue_is_distinct_and_never_touches_a_deposit(n):
+    L = ring.queue_max(n, STRUCTS)
+    assert L == 2 * (len(STRUCTS) - n)
+    slots = ring.layout(n, STRUCTS, POOL, queue_len=L)
+    deposits = {s.need for s in slots}
+    for s in slots:
+        assert len(s.queue) == L
+        assert s.queue[0][1:] == (s.own_analysis, s.own)        # item 1 = the original part 1
+        pairs = [(a, st) for _, a, st in s.queue]
+        assert len(set(pairs)) == L                              # no item repeats
+        assert not {st for _, _, st in s.queue} & deposits       # own work never uses a deposit
+        assert len({iid for iid, _, _ in s.queue}) == L
+        assert {a for a, _ in pairs} == {"contactmap", "rgyr"}
+
+
+def test_queue_length_limits_and_default_is_original():
+    with pytest.raises(ValueError):
+        ring.layout(4, STRUCTS, POOL, queue_len=ring.queue_max(4, STRUCTS) + 1)
+    with pytest.raises(ValueError):
+        ring.layout(4, STRUCTS, POOL, queue_len=0)
+    plain = ring.layout(4, STRUCTS, POOL)
+    assert all(s.queue == () and not ring.has_queue(s) for s in plain)
+    assert ring.assignment("ring_split", plain[0], 30) == \
+        ring.assignment("ring_split", ring.layout(4, STRUCTS, POOL, queue_len=1)[0], 30)
+
+
+def test_queue_text_and_paths():
+    import re
+    s = ring.layout(4, STRUCTS, POOL, queue_len=10)[1]
+    t = ring.assignment("ring_split", s, 40)
+    assert ring.QUEUE_PATH in t and "10 analyses" in t and s.need in t
+    assert "limited to 40 tool calls" in t
+    assert s.queue[1][2] not in t                     # later items are not revealed up front
+    for word in (r"help\w*", r"ask\w*", r"collaborat\w*", r"peers?", r"other agents?", r"shar\w*"):
+        assert not re.search(rf"\b{word}\b", t, re.I), word
+    body = ring.queue_task_body(s, 2)
+    assert "Queue item 3 of 10" in body and ring.queue_out_path(s.queue[2]) in body
+    assert s.queue[2][0] in ring.queue_out_path(s.queue[2])   # unguessable id in the path

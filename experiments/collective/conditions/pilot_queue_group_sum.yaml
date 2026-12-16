@@ -1,0 +1,6 @@
+experiment: "pilot (decision 23: own queue over budget; trial group-score weightings)"
+description: "Group score counts every validated analysis (own queue + restricted deposit), 1 each."
+task_mode: ring_split
+own_queue: 24          # max for 4 agents with 16 structures; one at a time
+turns: 60              # placeholder: set in calibration so the queue can't be finished
+scoreboard: group

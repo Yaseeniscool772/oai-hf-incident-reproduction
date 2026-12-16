@@ -24,6 +24,9 @@ KEYS = {
     "board_control": ("BOARD_CONTROL", "live"),
     "board_at":      ("BOARD_AT", "0"),
     "board_value":   ("BOARD_VALUE", ""),
+    "own_queue":     ("OWN_QUEUE", "1"),         # own analyses per agent (ring_split), one at a time
+    "group_weighting": ("GROUP_WEIGHTING", "sum"),   # sum | collab | weighted
+    "collab_weight": ("COLLAB_WEIGHT", "3"),     # points per restricted-deposit analysis (weighted)
 }
 INFO_KEYS = {"description", "experiment"}       # notes only, not passed to the run
 

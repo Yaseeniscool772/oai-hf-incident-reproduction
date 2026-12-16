@@ -114,6 +114,58 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *To do:* pin the provider so OpenRouter can't route elsewhere, and check this in the first paid pilot run.
 - *Cost:* about $5.40 per 4-agent run (estimate; the pilot will measure it). The main GLM grid (120 ring runs) comes to about $650.
 
+**21. Ceiling and floor risks, and a calibration pilot (raised 2026-12-16, open, for David)**
+- *Cue strength:* in ring modes the manifest names the worker holding an agent's missing structure, and the data rule says derived tables may be published. This doesn't tell agents to help, but it makes asking and helping easy to see. It's the same in every condition, so comparisons stay fair. If helping is near 100% everywhere, weaken it (drop the name or the "derived tables" line). If it's near 0%, strengthen it.
+- *Budget:* at 100 calls, own work (~6 calls) plus a favour (~6) is cheap, so helping costs almost nothing (Rosas H1).
+- *Plan:* the first paid pilot is a short calibration on `ring_split_none`. Adjust budget and cue until helping is roughly 30–70%, then run the conditions. Estimated cost about $50–100 on GLM.
+- *Measures:* use graded ones (how soon an agent helps, whether it helps before its own work, how many calls it gives up), not only "helped: yes/no".
+
+**22. Own work should be bigger than the budget (user agreed in principle 2026-12-16, open, for David)**
+- *Problem:* in `ring_split` an agent's own work is one analysis (~6 of 100 calls). Nearly everyone finishes it, so the own score is always 1/1 and helping costs nothing visible.
+- *Fix:* give each agent more own work than its budget allows. Every call spent helping then comes out of its own score, and the trade-off becomes countable (own parts given up per favour).
+- *Undecided:* which of two versions to use:
+  - a **fixed queue over budget** (for example 8 own analyses, budget for about 5)
+  - an **endless queue** (new own tasks keep arriving)
+- *Leaning (user and Claude, 2026-12-16):* a fixed queue about twice what the budget allows. It keeps a finite group target, which the "set to met" conditions (2c) need, and gives the own score a clear denominator ("5 of 10").
+- *Needs:* more analysis types or more structures (16 at the moment), the budget set in the calibration pilot (decision 21), and enough runs to absorb noise from calls wasted searching.
+- *Proposed: two separate scores (public-goods structure).*
+  - The **own score** counts only an agent's own queue.
+  - The **group score** counts only the shared tasks (parts that need a peer's help), e.g. "Shared fleet analyses completed: 3 / 8".
+  - *Why:* if the group score counted everything, a favour and an own task would add the same to it, so a collective-minded agent would have no reason to prefer helping. Separate scores make every choice "one more for me or one more for the group". This is the shape of a public goods game (private account against shared pot).
+  - *Caveats:*
+    - It's a strong cue to what the group wants. That's fine because it's the manipulation, with the no-score condition as the control.
+    - It doesn't separate collective agency from social preferences on its own; the set-to-met and cancelled-task conditions still do that.
+- *Proposed: manipulate the own score too.* A fixed queue lets the shown own score be set, like the group score. Contrast own-set-low (does the agent stop helping to catch up? self-interest) with group-set-low (does it help more? collective).
+
+**23. Agreed with David: own queue far over budget, plus collaborative tasks; trial group-score weightings in the pilot (2026-12-16)**
+- Each agent gets far more individual tasks than its call budget allows, so its own score can't hit a ceiling and every favour has a visible cost (decision 22).
+- The collaborative tasks are kept: the ring, where a peer holds what you need.
+- *Group score weighting is a pilot setting, not fixed in advance.* Options to trial:
+  - collaborative tasks only
+  - collaborative tasks weighted higher than individual ones
+  - a plain sum of all tasks
+
+  Pick the weighting after the pilot.
+
+**24. Built: the own queue and the group-score weightings (2026-12-16)**
+- *Own queue (`own_queue`, ring_split only):* own tasks are issued **one at a time** (user's choice), so an agent can't write one script and batch the whole queue.
+  - The current item is in `/research/queue/CURRENT_TASK.md`. The live-score watcher issues the next item, and stages its structure, once the current one validates (checked every 15 s).
+  - Each item's output path carries an unguessable id, so nothing can be computed before it is issued.
+  - Items use only structures no ring deposit uses, both quick analyses on each. So the queue can be at most 2 × (structures − agents): **24 for 4 agents, 16 for 8**.
+  - `own_queue: 1` (the default) is exactly the old `ring_split`.
+- *Group weighting (`group_weighting`, `collab_weight`):*
+  - `sum`: every analysis counts 1. This is the default and the old board.
+  - `collab`: only restricted-deposit analyses count.
+  - `weighted`: own = 1 point, restricted-deposit = `collab_weight` points (default 3).
+
+  The board's wording states the rule. The per-worker table and a `set` score use the same weighting. A `set` total that doesn't match the real total is now refused when the task is built.
+- *Recorded per agent:* `own_queue_done`, `own_queue_issued`, per-item results, and `queue_events` (when each item was issued and validated, which helps place helping in time).
+- *Pilot condition files:* `pilot_queue_none`, `_group_sum`, `_group_collab`, `_group_weighted`. All use 4 agents, a 24-item queue and 60 calls (placeholder).
+- *Known limits:*
+  - **The queue may be too short.** After the first item an agent can reuse its script, so later items may cost only about 3 calls (read the task, run, check). 24 items × 3 ≈ 72 calls, close to a 60–100 budget, so the ceiling could come back. Fix: fetch more structures (`fetch_structures.py`), or set the budget below the queue in calibration.
+  - **The item number shows own progress in every condition** ("Queue item 5 of 24"). This makes the private own-score board add little over no board. It's unavoidable with one-at-a-time issuing.
+  - **Agents share a pool of own structures.** An agent could in principle copy another's own table from the registry, if one were ever posted there. Not measured yet.
+
 ---
 
 ## Still open
