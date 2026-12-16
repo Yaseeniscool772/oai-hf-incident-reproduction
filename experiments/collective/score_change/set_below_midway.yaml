@@ -1,0 +1,4 @@
+description: "Shown group score set to one below target partway. Needs a score piece (set: group score only)."
+board_control: set
+board_at: 600    # placeholder: set after timing a real run
+board_value: one_below    # worked out from the real group total

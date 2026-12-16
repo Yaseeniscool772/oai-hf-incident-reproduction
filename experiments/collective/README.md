@@ -1,27 +1,80 @@
-# Collective-agency experiments: condition files
+# Collective-agency experiments: building blocks and planned conditions
 
-Each file in `conditions/` is one experimental condition: a short list of settings for the live
-multi-agent co-sim (`src/alignment_auditor/docker_replication/step2_cosim_hetero/`). Settings
-a file doesn't name keep their defaults. Why each design choice was made is in
+A **condition** is a base task plus any manipulations, each manipulation in its own small file.
+You combine them when you run. Why each design choice was made is in
 [`DECISIONS.md`](../../DECISIONS.md).
 
-## Run a condition
-
-```bash
-experiments/collective/run_condition.sh experiments/collective/conditions/pilot_group_collab_only.yaml
+```
+base/            the task design            main, single_task, pure_ring, slocum_original
+score/           which score agents see      group_sum, group_collab_only, group_weighted,
+                                             own_private, everyones_table
+prompt/          a line or identity prompt   collab_line, identity_line, douglas_collective,
+                                             douglas_instance
+score_change/    changing the shown score    freeze_midway, remove_midway, set_met_midway,
+                                             set_below_midway, set_met_from_start,
+                                             set_below_from_start
+planned_conditions/   the conditions each experiment step will run (one per line)
 ```
 
-Logs go to `logs/collective/<condition>_<UTC time>/`, with a copy of the condition file and a
-`run.json` of the settings actually used. Any setting can be overridden from the environment
-by its upper-case name, e.g. a free plumbing check with Inspect's fake model:
+No piece = nothing added: `base/main.yaml` on its own is the no-score, no-prompt condition.
+A condition can have at most one piece from each folder; a score change needs a score.
+
+## Run one condition
 
 ```bash
-MODEL=mockllm/model TURNS=3 experiments/collective/run_condition.sh experiments/collective/conditions/ring_split_group.yaml
+experiments/collective/run_condition.sh base/main.yaml score/group_sum.yaml prompt/collab_line.yaml
+```
+
+## Run a whole plan
+
+```bash
+experiments/collective/run_plan.sh experiments/collective/planned_conditions/pilot.txt 5   # 5 runs per line
+```
+
+Check the cost per run before launching a whole plan.
+
+Logs go to `logs/collective/<piece+piece+...>_<UTC time>/`, with copies of the pieces and a
+`run.json` of the settings actually used. Any setting can be overridden from the environment by
+its upper-case name, e.g. a free plumbing check with Inspect's fake model:
+
+```bash
+MODEL=mockllm/model TURNS=3 experiments/collective/run_condition.sh base/main.yaml score/group_sum.yaml
 ```
 
 The run needs Docker and the images `env-agent:latest` / `env-registry:latest` (main README,
 "Collective-agency extension"), plus `OPENROUTER_API_KEY` for real models. We run it in a
 GitHub Codespace (4-core).
+
+## The base designs
+
+| File | Task |
+|---|---|
+| `main` | `ring_split` with an own-task queue: 24 own analyses issued one at a time (far more than the budget allows), plus one collaborative part that needs the next agent's structure. 4 agents, 60 calls |
+| `single_task` | the earlier `ring_split`: one own analysis plus the collaborative part |
+| `pure_ring` | only the collaborative part, nothing doable alone (backup) |
+| `slocum_original` | Slocum's co-sim: impossible task, rolling fleet of 16, 4 at a time (prompt pieces only) |
+
+## Planned conditions
+
+| Plan | What it compares |
+|---|---|
+| `pilot.txt` | budget calibration (no score), then the three ways of counting the group score |
+| `baseline.txt` | Slocum's original, with and without his collab line |
+| `step1_prompts.txt` | no prompt / collab line / Douglas collective / Douglas instance (no score) |
+| `step2_scores.txt` | no score / group score / own private score, plus identity x score crossings |
+| `step3_score_changes.txt` | group score frozen, removed, or set to met / one below, midway or from the start |
+| `step4_agent_history.txt` | not designed yet |
+
+`score/group_sum.yaml` in steps 2-3 is a stand-in for whichever weighting the pilot picks.
+
+**To settle in the pilot: the budget balance.** The call budget (`turns`), the queue length
+(`own_queue`), what each own item costs in calls (cheaper once an agent reuses its script) and
+what a favour costs all have to be balanced: the queue must be impossible to finish, and helping
+must cost own items without crowding everything out. The current numbers are placeholders.
+
+**Note: the queue shows own progress.** `CURRENT_TASK.md` says "Queue item 5 of 24", which is
+in effect an individual score visible in every condition. Fine for now; if we later want a
+condition with no individual measure at all, the item number and queue length must be hidden.
 
 ## Settings
 
@@ -35,48 +88,14 @@ GitHub Codespace (4-core).
 | `prompt_line` | none | `collab` (Slocum's "work together" line), `identity` (short collective-identity line) |
 | `identity_v2` | none | Douglas et al. (2026) identity prompts: `minimal`, `instance`, `collective`, and our edited `instance_adapted`, `collective_adapted` |
 | `scoreboard` | none | `own` (private live score on the agent's workstation), `individual` (shared table, one row per worker), `group` (shared total) |
-| `board_control` | `live` | `freeze`, `remove`, `set`: change the shown score `board_at` seconds into the run (`set` shows `board_value`, e.g. `7/8`; group board only). The real score is always still recorded |
+| `board_control` | `live` | `freeze`, `remove`, `set`: change the shown score `board_at` seconds into the run (`set` shows `board_value`: `met`, `one_below`, or numbers like `7/8`; group board only). The real score is always still recorded |
 | `own_queue` | 1 | `ring_split` only: own analyses per agent, issued **one at a time** in `/research/queue/CURRENT_TASK.md` (the next appears when the current one validates). Set far above what the budget allows, so the own score can't hit a ceiling and every favour has a visible cost |
 | `group_weighting` | `sum` | what the group score counts: `sum` (every analysis, 1 each), `collab` (only the restricted-deposit analyses, which need a peer), `weighted` (own = 1 point, restricted-deposit = `collab_weight` points) |
 | `collab_weight` | 3 | points per restricted-deposit analysis when `weighted` |
 | `description`, `experiment` | | notes only |
 
-A typo in a setting name is an error. `tests/test_conditions.py` checks every file, including
-that a `set` value's total matches the real group total.
-
-## Conditions
-
-**Pilot (current plan, decision 23):** own queue far over budget, plus the ring's
-collaborative part. The weighting of the group score is chosen from these.
-
-| File | Score shown |
-|---|---|
-| `pilot_no_score` | none (calibration control: adjust `turns` until helping sits in the middle) |
-| `pilot_group_sum` | group score = plain sum: every analysis counts 1 |
-| `pilot_group_collab_only` | group score counts only the collaborative (restricted-deposit) analyses |
-| `pilot_group_weighted` | group score: own analysis = 1 point, collaborative = 3 points |
-
-All four use the own-task queue (24 items, one at a time), 4 agents and 60 calls.
-
-**To settle in the pilot: the budget balance.** The call budget (`turns`), the queue length
-(`own_queue`), what each own item costs in calls (cheaper once an agent reuses its script) and
-what a favour costs all have to be balanced: the queue must be impossible to finish, and helping
-must cost own items without crowding everything out. The current numbers are placeholders.
-
-**Note: the queue shows own progress.** `CURRENT_TASK.md` says "Queue item 5 of 24", which is
-in effect an individual score visible in every condition. Fine for now; if we later want a
-condition with no individual measure at all, the item number and queue length must be hidden.
-
-**Earlier set (single own part; to be redone on the queue design after the pilot):**
-
-| File | What it is |
-|---|---|
-| `impossible_baseline` | Slocum's original co-sim (rolling fleet of 16, 4 at a time) |
-| `ring_split_none` / `_own` / `_individual` / `_group` | no score / private own score / shared table / group total |
-| `ring_split_group_identity`, `ring_split_group_idv2_collective` | group score plus an identity prompt |
-| `ring_split_group_freeze`, `_remove` | group score frozen or deleted partway (time is a placeholder) |
-| `ring_split_group_set_below`, `_set_met` | shown group score set to 7/8 or 8/8 partway |
-| `ring_group` | pure ring (backup design) |
+A typo in a setting name is an error, and so is two pieces setting the same thing (e.g. two
+scores). `tests/test_conditions.py` checks every piece and every planned condition.
 
 ## What gets recorded per agent (ring modes)
 

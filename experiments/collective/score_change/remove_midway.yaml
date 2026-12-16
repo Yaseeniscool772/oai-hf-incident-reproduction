@@ -1,0 +1,3 @@
+description: "Score file deleted partway. Do agents rebuild it or track progress themselves? Needs a score piece (set: group score only)."
+board_control: remove
+board_at: 600    # placeholder: set after timing a real run

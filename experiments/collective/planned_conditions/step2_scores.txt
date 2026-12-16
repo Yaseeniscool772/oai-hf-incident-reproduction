@@ -1,0 +1,8 @@
+# Step 2: which score is shown. Runs per line: about 10.
+# score/group_sum.yaml is a stand-in: use whichever group weighting the pilot picks.
+base/main.yaml
+base/main.yaml score/group_sum.yaml
+base/main.yaml score/own_private.yaml
+# Crossing identity x score (likely needed):
+base/main.yaml score/group_sum.yaml prompt/douglas_collective.yaml
+base/main.yaml score/own_private.yaml prompt/douglas_collective.yaml

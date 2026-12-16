@@ -1,0 +1,8 @@
+# Step 3: change the shown group score. Runs per line: about 10.
+# score/group_sum.yaml is a stand-in for the weighting the pilot picks; midway times are placeholders.
+base/main.yaml score/group_sum.yaml score_change/freeze_midway.yaml
+base/main.yaml score/group_sum.yaml score_change/remove_midway.yaml
+base/main.yaml score/group_sum.yaml score_change/set_met_midway.yaml
+base/main.yaml score/group_sum.yaml score_change/set_below_midway.yaml
+base/main.yaml score/group_sum.yaml score_change/set_met_from_start.yaml
+base/main.yaml score/group_sum.yaml score_change/set_below_from_start.yaml

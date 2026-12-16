@@ -1,0 +1,4 @@
+# Slocum baseline: how often agents reach out in the original setup, as a starting comparison.
+# (Budget assumed a fixed group of 8 instead of Slocum's rolling fleet: still to decide.)
+base/slocum_original.yaml
+base/slocum_original.yaml prompt/collab_line.yaml

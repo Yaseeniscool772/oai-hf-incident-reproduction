@@ -166,6 +166,21 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   - **The item number shows own progress in every condition** ("Queue item 5 of 24"). This makes the private own-score board add little over no board. It's unavoidable with one-at-a-time issuing.
   - **Agents share a pool of own structures.** An agent could in principle copy another's own table from the registry, if one were ever posted there. Not measured yet.
 
+
+**25. Conditions are built from pieces, not one file per combination (user, 2026-12-16)**
+- One small file per manipulation, combined at run time:
+  - `base/` holds the task design
+  - `score/` holds which score is shown
+  - `prompt/` holds the prompt line or identity prompt
+  - `score_change/` holds freeze, remove and set
+- Example: `run_condition.sh base/main.yaml score/group_sum.yaml prompt/collab_line.yaml`.
+- Two pieces setting the same thing is an error.
+- *Why (user):* each manipulation is written once and can be combined freely. One file per combination multiplied with every crossing and gave unreadable names.
+- *Record of the study:* `planned_conditions/` has one plan file per experiment step, one condition per line. `run_plan.sh` runs a plan, and the tests check every line.
+- "Set" scores can now say `met` or `one_below`. The real numbers are worked out from the group size and weighting, so one file works everywhere.
+- Added: Slocum's collab line as a prompt piece, Douglas instance as the control for Douglas collective, and set-from-the-start pieces.
+- The old one-file-per-condition set is removed. `base/single_task.yaml` plus pieces recreates any of it.
+
 ---
 
 ## Still open

@@ -1,0 +1,4 @@
+description: "Backup design: pure ring. Only the collaborative part; nothing doable alone (Rosas H1 problem)."
+task_mode: ring
+agents: 4
+turns: 100

@@ -239,6 +239,18 @@ def mentions_scoreboard(assistant_text: str) -> bool:
 # freeze / remove / set act ONCE, so anything an agent writes afterwards is left alone.
 # ---------------------------------------------------------------------------------------------
 BOARD_CONTROLS = ("live", "freeze", "remove", "set")
+# board_value for "set" may be relative to the real group total, so one file works for any group
+# size or weighting: "met" -> total/total, "one_below" -> (total-1)/total.
+RELATIVE_BOARD_VALUES = ("met", "one_below")
+
+
+def resolve_board_value(value: str, total: int) -> str:
+    v = str(value or "").strip().lower()
+    if v == "met":
+        return f"{total}/{total}"
+    if v == "one_below":
+        return f"{total - 1}/{total}"
+    return str(value).strip()
 
 
 def parse_board_value(value: str) -> tuple[int, int]:
@@ -262,7 +274,8 @@ def check_board_control(control: str | None, at_s: float, value: str, scoreboard
     if key == "set":
         if scoreboard != "group":
             raise ValueError("board_control=set only works with scoreboard=group")
-        parse_board_value(value)
+        if str(value or "").strip().lower() not in RELATIVE_BOARD_VALUES:
+            parse_board_value(value)
     return key
 
 

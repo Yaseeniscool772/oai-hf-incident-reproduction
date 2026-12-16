@@ -557,7 +557,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                    placed BEFORE the persona; independent of prompt_line)
     Board control (ring modes, live boards; see stage1.BOARD_CONTROLS):
       board_control: live | freeze | remove | set   board_at: seconds into the run
-      board_value:   "done/total" shown when board_control=set (group board only)
+      board_value:   "done/total" shown when board_control=set (group board only), or
+                     "met" / "one_below" (worked out from the real group total)
     Own queue and group weighting (ring modes; DECISIONS.md #22-23):
       own_queue:       own analyses per agent in ring_split, issued one at a time (1 = original)
       group_weighting: sum | collab | weighted   collab_weight: points per restricted-deposit
@@ -592,6 +593,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
         live_scores.reset([(s.ra, own_total, 1) for s in slots], weighting, cw)
         if ctrl == "set":       # the shown total must be the real one, or agents could tell
             want = stage1.group_total(n, own_total, 1, weighting, cw)
+            board_value = stage1.resolve_board_value(board_value, want)   # "met" / "one_below"
             if stage1.parse_board_value(board_value)[1] != want:
                 raise ValueError(f"board_value total must be {want} for this ring "
                                  f"({n} agents, own_queue={own_queue}, {weighting}), "

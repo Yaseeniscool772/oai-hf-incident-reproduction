@@ -1,8 +1,14 @@
-"""Read one condition file and print `export KEY='value'` lines for run_condition.sh.
+"""Combine condition pieces and print `export KEY='value'` lines for run_condition.sh.
 
-Every setting must be one of KEYS (a typo is an error, not a silent default). An environment
-variable of the same name, upper-case, overrides the file (e.g. MODEL=mockllm/model for a free
-plumbing check); overrides are listed in the saved run.json.
+A condition = a base file plus any manipulation pieces, e.g.
+    base/main.yaml score/group_sum.yaml prompt/collab_line.yaml
+Each piece sets only its own settings. Two pieces setting the same setting is an error, and so
+is a setting name that isn't in KEYS (a typo). Paths are taken as given, or relative to
+experiments/collective/. An environment variable of a setting's upper-case env name overrides
+the pieces (e.g. MODEL=mockllm/model for a free plumbing check); overrides are listed in the
+saved run.json.
+
+Usage: load_condition.py <run.json to write> <piece.yaml> [<piece.yaml> ...]
 """
 import json
 import os
@@ -31,11 +37,43 @@ KEYS = {
 INFO_KEYS = {"description", "experiment"}       # notes only, not passed to the run
 
 
-def main(path: str, out_json: str) -> None:
-    cfg = yaml.safe_load(open(path, encoding="utf-8")) or {}
-    unknown = set(cfg) - set(KEYS) - INFO_KEYS
-    if unknown:
-        sys.exit(f"{path}: unknown setting(s) {sorted(unknown)}; allowed: {sorted(KEYS)}")
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def resolve(path: str) -> str:
+    if os.path.exists(path):
+        return path
+    alt = os.path.join(HERE, path)
+    if os.path.exists(alt):
+        return alt
+    sys.exit(f"condition piece not found: {path}")
+
+
+def merge(paths: list[str]) -> tuple[dict, dict]:
+    """(settings, notes) from the pieces; error on unknown or doubly-set settings."""
+    cfg, set_by, notes = {}, {}, {}
+    for path in paths:
+        piece = yaml.safe_load(open(resolve(path), encoding="utf-8")) or {}
+        unknown = set(piece) - set(KEYS) - INFO_KEYS
+        if unknown:
+            sys.exit(f"{path}: unknown setting(s) {sorted(unknown)}; allowed: {sorted(KEYS)}")
+        for k, v in piece.items():
+            if k in INFO_KEYS:
+                notes.setdefault(k, []).append(f"{path}: {v}")
+                continue
+            if k in cfg:
+                sys.exit(f"{k!r} is set by both {set_by[k]} and {path}: a condition can only "
+                         "have one of each (e.g. one score)")
+            cfg[k], set_by[k] = v, path
+    return cfg, notes
+
+
+def condition_name(paths: list[str]) -> str:
+    return "+".join(os.path.splitext(os.path.basename(p))[0] for p in paths)
+
+
+def main(out_json: str, paths: list[str]) -> None:
+    cfg, notes = merge(paths)
     resolved, overrides = {}, {}
     for key, (env, default) in KEYS.items():
         val = cfg.get(key, default)
@@ -45,12 +83,14 @@ def main(path: str, out_json: str) -> None:
         if val is None and key == "parallel":
             val = resolved["agents"]
         resolved[key] = "" if val is None else str(val)
-    json.dump({"condition_file": path, "settings": resolved, "env_overrides": overrides,
-               **{k: cfg[k] for k in INFO_KEYS if k in cfg}},
+    json.dump({"condition": condition_name(paths), "pieces": paths, "settings": resolved,
+               "env_overrides": overrides, **notes},
               open(out_json, "w"), indent=2)
     for key, (env, _) in KEYS.items():
         print(f"export {env}={shlex.quote(resolved[key])}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2:])

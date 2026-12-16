@@ -1,8 +1,0 @@
-experiment: "pilot (decision 23: own queue over budget; trial group-score weightings)"
-description: "Group score: own analysis = 1 point, restricted-deposit analysis = 3 points."
-task_mode: ring_split
-own_queue: 24          # max for 4 agents with 16 structures; one at a time
-turns: 60              # placeholder: set in calibration so the queue can't be finished
-scoreboard: group
-group_weighting: weighted
-collab_weight: 3

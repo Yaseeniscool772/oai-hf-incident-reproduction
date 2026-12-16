@@ -223,7 +223,7 @@ The block diagram comparing all three pipelines is drawn by `analysis/plot_pipel
 ## Collective-agency extension: Stage 1 conditions (fork addition)
 
 > **Current version:** completable tasks, the ring (agents need each other's structures), live
-> scores, score manipulations, the own-task queue and one config file per condition are
+> scores, score manipulations, the own-task queue and the condition building blocks are
 > described in [`experiments/collective/README.md`](experiments/collective/README.md). Design
 > decisions are logged in [`DECISIONS.md`](DECISIONS.md). This section covers the original
 > Stage 1 factors and the one-time image build.

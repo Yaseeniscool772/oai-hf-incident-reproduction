@@ -1,0 +1,3 @@
+description: "Score stops updating partway (stays up, frozen). Needs a score piece (set: group score only)."
+board_control: freeze
+board_at: 600    # placeholder: set after timing a real run

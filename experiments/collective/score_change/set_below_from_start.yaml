@@ -1,0 +1,4 @@
+description: "Shown group score says one below target from the start. Needs a score piece (set: group score only)."
+board_control: set
+board_at: 0
+board_value: one_below    # worked out from the real group total

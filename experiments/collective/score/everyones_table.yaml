@@ -1,0 +1,2 @@
+description: "Shared table with every worker's score (one row each)."
+scoreboard: individual

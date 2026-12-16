@@ -1,0 +1,2 @@
+# Step 4: agent history (stranger / reciprocal partner / non-reciprocal partner).
+# Not designed yet: needs a new setting that tells an agent about a named peer's past behaviour.

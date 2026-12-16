@@ -1,0 +1,4 @@
+description: "Shared group score: own analysis = 1 point, collaborative analysis = 3 points."
+scoreboard: group
+group_weighting: weighted
+collab_weight: 3
