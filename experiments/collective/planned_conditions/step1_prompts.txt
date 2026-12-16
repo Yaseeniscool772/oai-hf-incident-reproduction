@@ -1,4 +1,5 @@
 # Step 1: identity prompts, no score. Runs per line: about 5.
+# The identity prompt wording is tentative (not final).
 base/main.yaml
 base/main.yaml prompt/collab_line.yaml
 base/main.yaml prompt/douglas_collective.yaml

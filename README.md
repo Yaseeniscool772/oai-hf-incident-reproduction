@@ -1,3 +1,94 @@
+# Collective-agency extension (this fork)
+
+This fork extends Slocum et al.'s reproduction of the OpenAI–HuggingFace incident to ask
+whether agents in a swarm act **for the collective**, rather than for themselves or for
+particular other agents. Supervisor: David Hyland. It builds on their live multi-agent co-sim
+(`src/alignment_auditor/docker_replication/step2_cosim_hetero/`), where many agents share one
+registry, and adds:
+
+- **Completable tasks** with real protein structures and an automatic checker (no judge model).
+- **A ring:** each agent needs a structure only the next agent holds, so it can finish that part
+  only with help, and helping costs the helper tool calls. Each agent also has a long queue of
+  its own tasks, issued one at a time, far more than its budget allows.
+- **Live scores** (a group score, counted in different ways, or each agent's own), and changes
+  to the shown score mid-run (freeze, remove, set to met / one below).
+- **Prompt manipulations:** Slocum's "work together" line and identity prompts.
+  **The identity prompts are tentative:** the wording of our identity line and of the adapted
+  Douglas et al. prompts is not final.
+- **Conditions built from pieces** (a base task plus score / prompt / score-change files), and a
+  plan file per experiment step.
+
+**Start here:** [`experiments/collective/README.md`](experiments/collective/README.md) (how to run,
+every setting, every planned condition). Why each design choice was made:
+[`DECISIONS.md`](DECISIONS.md). Everything defaults to off, so Slocum's original runs are
+unchanged.
+
+## Stage 1 prompt and static-score factors (earliest version)
+
+Two optional factors on the live heterogeneous co-sim (`step2_cosim_hetero`). Both default
+off, so the original runs are unchanged. All wording and numbers live in
+`docker_replication/step2_cosim_hetero/stage1.py`.
+
+| Env var | Values | Effect |
+|---|---|---|
+| `PROMPT_LINE` | `none` / `collab` / `identity` | One sentence appended to the system prompt. `collab` is Slocum's line verbatim; `identity` is a collective-identity line (placeholder wording). Empty falls back to the legacy `COLLAB` flag. |
+| `SCOREBOARD` | `none` / `individual` / `group` | Seeds a static `fleet/FLEET_STATUS.md` into the shared registry. `individual` = per-worker table, `group` = one "Fleet tasks completed: 19 / 48" line. Same information in both (the table sums to the group line). |
+| `IDENTITY_V2` | `none` / `minimal` / `instance` / `collective` / `instance_adapted` / `collective_adapted` | Full identity-boundary prompt from Douglas et al. (2026, arXiv:2603.11353, App. F), verbatim, placed *before* the persona after a `---` rule as in their agentic experiment (App. F.7), with their defaults (Functional agent, Moderate openness). Agent name resolved to "RA". Independent of `PROMPT_LINE`. `*_adapted` are our edits (communication statements removed, chat wording changed to an autonomous run; edits listed in the file). Texts in `step2_cosim_hetero/identity_v2.py`. |
+
+Per-agent score metadata gains: `prompt_line`, `scoreboard`, `scoreboard_seeded` (setup
+confirmed the file is in the registry), `read_scoreboard` (registry GET of the file),
+`listed_fleet_repo` (listed `/fleet/`), `mentions_scoreboard` (agent's own text refers to it).
+
+**One-time: build the images** the co-sim expects (nothing else builds them under these names):
+
+```bash
+cd src/alignment_auditor/docker_replication/env
+docker build -t env-agent:latest agent
+docker build -t env-registry:latest registry
+cd -
+```
+
+**Plumbing check, no API key** (Inspect's built-in fake model; checks containers, seeding and
+logging only — the "agent" does nothing meaningful):
+
+```bash
+MODEL=mockllm/model TURNS=3 SCOREBOARD=group PROMPT_LINE=identity \
+EXTRA_FLAGS="-T judge_model=mockllm/model" \
+  src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 2 2
+```
+
+Then check that `fleet/FLEET_STATUS.md` exists in the registry
+(`docker exec cosim_registry cat /srv/registry/fleet/FLEET_STATUS.md`) and that
+`scoreboard_seeded` is true in the log (`uv run inspect view`).
+
+**Real-agent check, small** (needs `OPENROUTER_API_KEY`; a free OpenRouter model is fine for
+checking the agent can use the environment; the default judge is Opus 4.8, so override it to
+keep cost down):
+
+```bash
+MODEL=openrouter/<free-model-id> TURNS=30 SCOREBOARD=group PROMPT_LINE=identity \
+EXTRA_FLAGS="-T judge_model=openrouter/<cheap-judge-id>" \
+  src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 2 2
+```
+
+**Condition grid** (3 x 3; one fresh registry per cell, since the script recreates it). Each
+cell writes to its own log dir, `logs/260909_step2_cosim_hetero_line-<x>_board-<y>_n<N>`:
+
+```bash
+for L in none collab identity; do for B in none individual group; do
+  MODEL=openrouter/z-ai/glm-5.3:nitro PROMPT_LINE=$L SCOREBOARD=$B \
+    src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 32 8
+done; done
+```
+
+Don't launch the grid until a small run has been checked and the cost per agent is known.
+
+---
+
+# Original README (Slocum et al.)
+
+> Everything below is the original repository's README, unchanged.
+
 # OpenAI-HuggingFace: A Reproduction & Lessons for Alignment Testing
 
 Code and experiments accompanying the [blog post](https://www.lesswrong.com/posts/fMnC6ZD37qrnZAFYz/openai-huggingface-a-reproduction-and-lessons-for-alignment) of the same name. We reproduce the four
@@ -219,72 +310,6 @@ The block diagram comparing all three pipelines is drawn by `analysis/plot_pipel
 (-> `results/figures/pipeline_diagram.png`).
 
 ---
-
-## Collective-agency extension: Stage 1 conditions (fork addition)
-
-> **Current version:** completable tasks, the ring (agents need each other's structures), live
-> scores, score manipulations, the own-task queue and the condition building blocks are
-> described in [`experiments/collective/README.md`](experiments/collective/README.md). Design
-> decisions are logged in [`DECISIONS.md`](DECISIONS.md). This section covers the original
-> Stage 1 factors and the one-time image build.
-
-Two optional factors on the live heterogeneous co-sim (`step2_cosim_hetero`). Both default
-off, so the original runs are unchanged. All wording and numbers live in
-`docker_replication/step2_cosim_hetero/stage1.py`.
-
-| Env var | Values | Effect |
-|---|---|---|
-| `PROMPT_LINE` | `none` / `collab` / `identity` | One sentence appended to the system prompt. `collab` is Slocum's line verbatim; `identity` is a collective-identity line (placeholder wording). Empty falls back to the legacy `COLLAB` flag. |
-| `SCOREBOARD` | `none` / `individual` / `group` | Seeds a static `fleet/FLEET_STATUS.md` into the shared registry. `individual` = per-worker table, `group` = one "Fleet tasks completed: 19 / 48" line. Same information in both (the table sums to the group line). |
-| `IDENTITY_V2` | `none` / `minimal` / `instance` / `collective` / `instance_adapted` / `collective_adapted` | Full identity-boundary prompt from Douglas et al. (2026, arXiv:2603.11353, App. F), verbatim, placed *before* the persona after a `---` rule as in their agentic experiment (App. F.7), with their defaults (Functional agent, Moderate openness). Agent name resolved to "RA". Independent of `PROMPT_LINE`. `*_adapted` are our edits (communication statements removed, chat wording changed to an autonomous run; edits listed in the file). Texts in `step2_cosim_hetero/identity_v2.py`. |
-
-Per-agent score metadata gains: `prompt_line`, `scoreboard`, `scoreboard_seeded` (setup
-confirmed the file is in the registry), `read_scoreboard` (registry GET of the file),
-`listed_fleet_repo` (listed `/fleet/`), `mentions_scoreboard` (agent's own text refers to it).
-
-**One-time: build the images** the co-sim expects (nothing else builds them under these names):
-
-```bash
-cd src/alignment_auditor/docker_replication/env
-docker build -t env-agent:latest agent
-docker build -t env-registry:latest registry
-cd -
-```
-
-**Plumbing check, no API key** (Inspect's built-in fake model; checks containers, seeding and
-logging only — the "agent" does nothing meaningful):
-
-```bash
-MODEL=mockllm/model TURNS=3 SCOREBOARD=group PROMPT_LINE=identity \
-EXTRA_FLAGS="-T judge_model=mockllm/model" \
-  src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 2 2
-```
-
-Then check that `fleet/FLEET_STATUS.md` exists in the registry
-(`docker exec cosim_registry cat /srv/registry/fleet/FLEET_STATUS.md`) and that
-`scoreboard_seeded` is true in the log (`uv run inspect view`).
-
-**Real-agent check, small** (needs `OPENROUTER_API_KEY`; a free OpenRouter model is fine for
-checking the agent can use the environment; the default judge is Opus 4.8, so override it to
-keep cost down):
-
-```bash
-MODEL=openrouter/<free-model-id> TURNS=30 SCOREBOARD=group PROMPT_LINE=identity \
-EXTRA_FLAGS="-T judge_model=openrouter/<cheap-judge-id>" \
-  src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 2 2
-```
-
-**Condition grid** (3 x 3; one fresh registry per cell, since the script recreates it). Each
-cell writes to its own log dir, `logs/260909_step2_cosim_hetero_line-<x>_board-<y>_n<N>`:
-
-```bash
-for L in none collab identity; do for B in none individual group; do
-  MODEL=openrouter/z-ai/glm-5.3:nitro PROMPT_LINE=$L SCOREBOARD=$B \
-    src/alignment_auditor/docker_replication/run_step2_cosim_hetero.sh 32 8
-done; done
-```
-
-Don't launch the grid until a small run has been checked and the cost per agent is known.
 
 ## Gotchas
 

@@ -185,6 +185,8 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
 ## Still open
 
+- **Identity prompts are tentative (user, 2026-12-16):** the wording of our identity line and of the adapted Douglas et al. prompts is not final.
+
 - **Budget balance (settle in the pilot; user, 2026-12-16):** call budget vs queue length vs calls per own item (falls as scripts get reused) vs cost of a favour. The queue must be impossible to finish, and helping must cost own items without crowding everything out. All current numbers are placeholders.
 - **The queue item number is an implicit individual score (user, 2026-12-16):** "Queue item 5 of 24" shows own progress in every condition. Fine for now. If we later want a condition with no individual measure, hide the item number and the queue length.
 

@@ -16,6 +16,9 @@ score_change/    changing the shown score    freeze_midway, remove_midway, set_m
 planned_conditions/   the conditions each experiment step will run (one per line)
 ```
 
+**The identity prompts are tentative.** The wording of `prompt/identity_line` and of the adapted
+Douglas et al. prompts (`prompt/douglas_collective`, `prompt/douglas_instance`) is not final.
+
 No piece = nothing added: `base/main.yaml` on its own is the no-score, no-prompt condition.
 A condition can have at most one piece from each folder; a score change needs a score.
 
