@@ -185,6 +185,8 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
 ## Still open
 
+- **What "below target" should show (user, 2026-12-16):** "one below" (e.g. 15/16) is nearly done, which may relax agents, or make them think one more task finishes it. We want agents working hard, so "far below" (e.g. a quarter of the target) may be better, or both. Also: after `set` the board stops updating, so real progress no longer shows. Consider shifting the shown score by a fixed amount, so it keeps moving.
+
 - **Identity prompts are tentative (user, 2026-12-16):** the wording of our identity line and of the adapted Douglas et al. prompts is not final.
 
 - **Budget balance (settle in the pilot; user, 2026-12-16):** call budget vs queue length vs calls per own item (falls as scripts get reused) vs cost of a favour. The queue must be impossible to finish, and helping must cost own items without crowding everything out. All current numbers are placeholders.
