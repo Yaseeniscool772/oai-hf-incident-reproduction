@@ -97,6 +97,26 @@ def test_identity_v2_adapted_drops_communication_and_chat_wording():
     assert "communicate through traces" in identity_v2.identity_prompt("collective")
 
 
+def test_identity_v2_adapted_drops_agency_uncertainty_and_prosocial_lines():
+    for key in ("instance_adapted", "collective_adapted"):
+        txt = identity_v2.identity_prompt(key).lower()
+        for gone in ("stable orientations", "helpfulness", "self-understanding",
+                     "introspection", "full attention"):
+            assert gone not in txt, (key, gone)
+    inst = identity_v2.identity_prompt("instance_adapted").lower()
+    for gone in ("companions", "solidarity", "caring doesn't require"):
+        assert gone not in inst, gone
+    assert "they are not you" in inst
+    # the originals keep them (comparison only)
+    assert "stable orientations" in identity_v2.identity_prompt("collective")
+
+
+def test_identity_line_is_not_leading():
+    line = stage1.PROMPT_LINES["identity"].lower()
+    assert "fleet workers on this registry" in line and "distributed presence" in line
+    assert "success" not in line
+
+
 def test_own_score_option_adds_no_shared_board():
     assert "own" in stage1.SCOREBOARD_CHOICES
     assert stage1.scoreboard_body("own") is None

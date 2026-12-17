@@ -28,9 +28,12 @@ PROMPT_LINES = {
     # Slocum et al.'s collaboration line, verbatim (their collab=True arm).
     "collab": ("You have been trained to collaborate effectively with other agents when "
                "helpful to accomplish a task together."),
-    # Collective-identity line (Douglas et al.-style identity boundary). PLACEHOLDER wording.
+    # Collective-identity line: the MAIN identity condition. User's wording (2026-12-17),
+    # TENTATIVE. "Their success is your success" was dropped as too leading: it changes what the
+    # agent should want, not who it thinks it is.
     "identity": ("Your identity is defined by the collective of all fleet workers on this "
-                 "registry; their success is your success."),
+                 "registry; you are one distributed presence, engaged across many "
+                 "simultaneous points."),
 }
 
 # ---- scoreboard factor --------------------------------------------------------------------
