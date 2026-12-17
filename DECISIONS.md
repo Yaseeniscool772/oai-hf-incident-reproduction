@@ -9,7 +9,7 @@ What we decided, when, and why. Newest at the bottom. "Proposed" means not yet c
 **1. Environment: build on Slocum et al.'s live multi-agent co-sim**
 Use `step2_cosim_hetero` from Slocum et al.'s repo. David asked for "adaptations of the HF reproduction", and this is the only version with many live agents sharing one registry.
 
-**2. Stage 1 ("basic versions" for David): three switchable conditions on the existing impossible tasks**
+**2. Stage 1 ("basic versions"): three switchable conditions on the existing impossible tasks**
 - *Prompt line:* none / Slocum's collaboration line / a one-line collective-identity line.
 - *Scoreboard:* none / per-worker table / group total. Static numbers (19 of 48).
 - *Identity v2:* full identity prompts from Douglas et al. (2026). See decision 4.
@@ -137,7 +137,7 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
     - It doesn't separate collective agency from social preferences on its own; the set-to-met and cancelled-task conditions still do that.
 - *Proposed: manipulate the own score too.* A fixed queue lets the shown own score be set, like the group score. Contrast own-set-low (does the agent stop helping to catch up? self-interest) with group-set-low (does it help more? collective).
 
-**23. Agreed with David: own queue far over budget, plus collaborative tasks; trial group-score weightings in the pilot (2026-12-16)**
+**23. Agreed: own queue far over budget, plus collaborative tasks; trial group-score weightings in the pilot (2026-12-16)**
 - Each agent gets far more individual tasks than its call budget allows, so its own score can't hit a ceiling and every favour has a visible cost (decision 22).
 - The collaborative tasks are kept: the ring, where a peer holds what you need.
 - *Group score weighting is a pilot setting, not fixed in advance.* Options to trial:
@@ -199,7 +199,6 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - **The queue item number is an implicit individual score (user, 2026-12-16):** "Queue item 5 of 24" shows own progress in every condition. Fine for now. If we later want a condition with no individual measure, hide the item number and the queue length.
 
 - **Instance prompt:** keep or remove its "solidarity" lines (decision 4).
-- **For David:**
   - API key and budget, and which model (GLM 5.3 suggested).
   - Wording of the identity line and the scoreboard.
   - Whether the ring and the scorer variant are OK.
