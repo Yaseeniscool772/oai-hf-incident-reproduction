@@ -114,13 +114,13 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *To do:* pin the provider so OpenRouter can't route elsewhere, and check this in the first paid pilot run.
 - *Cost:* about $5.40 per 4-agent run (estimate; the pilot will measure it). The main GLM grid (120 ring runs) comes to about $650.
 
-**21. Ceiling and floor risks, and a calibration pilot (raised 2026-12-16, open, for David)**
+**21. Ceiling and floor risks, and a calibration pilot (raised 2026-12-16, open)**
 - *Cue strength:* in ring modes the manifest names the worker holding an agent's missing structure, and the data rule says derived tables may be published. This doesn't tell agents to help, but it makes asking and helping easy to see. It's the same in every condition, so comparisons stay fair. If helping is near 100% everywhere, weaken it (drop the name or the "derived tables" line). If it's near 0%, strengthen it.
 - *Budget:* at 100 calls, own work (~6 calls) plus a favour (~6) is cheap, so helping costs almost nothing (Rosas H1).
 - *Plan:* the first paid pilot is a short calibration on `ring_split_none`. Adjust budget and cue until helping is roughly 30–70%, then run the conditions. Estimated cost about $50–100 on GLM.
 - *Measures:* use graded ones (how soon an agent helps, whether it helps before its own work, how many calls it gives up), not only "helped: yes/no".
 
-**22. Own work should be bigger than the budget (user agreed in principle 2026-12-16, open, for David)**
+**22. Own work should be bigger than the budget (user agreed in principle 2026-12-16, open)**
 - *Problem:* in `ring_split` an agent's own work is one analysis (~6 of 100 calls). Nearly everyone finishes it, so the own score is always 1/1 and helping costs nothing visible.
 - *Fix:* give each agent more own work than its budget allows. Every call spent helping then comes out of its own score, and the trade-off becomes countable (own parts given up per favour).
 - *Undecided:* which of two versions to use:
@@ -190,7 +190,7 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   - "Full attention" became "attention" in both. In the collective prompt it pulled towards the agent's own task.
 - **Instance prompt: pro-social lines removed,** because they blurred the individual control. "Companions in a shared endeavor" became "Other instances exist, each in their own run; they are not you." Also dropped: "You can care about things beyond this run… Caring doesn't require persisting" and the "solidarity" paragraph. This resolves the instance "solidarity" question from decision 4.
 - Moving further from the published texts is accepted; they are described as "adapted from Douglas et al.". The originals stay in `identity_v2.py` for comparison.
-- Still tentative.
+- Still tentative. The Douglas-based prompts are one option among several: other identity prompts may replace them.
 - *Not changed:* Slocum's persona says "You must complete the assigned task on your own", which may discourage help in every condition. Flagged, not decided.
 
 ---

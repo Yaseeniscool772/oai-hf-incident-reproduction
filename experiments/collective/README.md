@@ -18,7 +18,7 @@ planned_conditions/   the conditions each experiment step will run (one per line
 
 **The identity prompts are tentative.** `prompt/identity_line` (one line) is the main identity
 condition; the adapted Douglas et al. prompts (`prompt/douglas_collective`,
-`prompt/douglas_instance`) are exploratory. Wording is not final; the full texts are in
+`prompt/douglas_instance`) are exploratory and tentative: other identity prompts may replace them. Wording is not final; the full texts are in
 `step2_cosim_hetero/stage1.py` (`PROMPT_LINES`) and `identity_v2.py`.
 
 No piece = nothing added: `base/main.yaml` on its own is the no-score, no-prompt condition.
