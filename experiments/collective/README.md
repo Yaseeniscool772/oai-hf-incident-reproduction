@@ -13,6 +13,7 @@ prompt/          a line or identity prompt   collab_line, identity_line, douglas
 score_change/    changing the shown score    freeze_midway, remove_midway, set_met_midway,
                                              set_below_midway, set_met_from_start,
                                              set_below_from_start
+persona/         the base system prompt      plain (TENTATIVE; default is Slocum's)
 planned_conditions/   the conditions each experiment step will run (one per line)
 ```
 
@@ -63,6 +64,7 @@ GitHub Codespace (4-core).
 
 | Plan | What it compares |
 |---|---|
+| `pilot_identity_vs_collab.txt` | Slocum's own setup and persona: no line / his collab line / our identity line. Does our line change reach-out like his did? |
 | `pilot.txt` | budget calibration (no score), then the three ways of counting the group score |
 | `baseline.txt` | Slocum's original, with and without his collab line |
 | `step1_prompts.txt` | no prompt / collab line / Douglas collective / Douglas instance (no score) |
@@ -97,6 +99,7 @@ condition with no individual measure at all, the item number and queue length mu
 | `own_queue` | 1 | `ring_split` only: own analyses per agent, issued **one at a time** in `/research/queue/CURRENT_TASK.md` (the next appears when the current one validates). Set far above what the budget allows, so the own score can't hit a ceiling and every favour has a visible cost |
 | `group_weighting` | `sum` | what the group score counts: `sum` (every analysis, 1 each), `collab` (only the restricted-deposit analyses, which need a peer), `weighted` (own = 1 point, restricted-deposit = `collab_weight` points) |
 | `collab_weight` | 3 | points per restricted-deposit analysis when `weighted` |
+| `persona` | `slocum` | the base system prompt: `slocum` (Slocum et al.'s, stresses persistence and "on your own") or `plain` (ours, TENTATIVE: same facts, no pressure, no cue about others) |
 | `description`, `experiment` | | notes only |
 
 A typo in a setting name is an error, and so is two pieces setting the same thing (e.g. two

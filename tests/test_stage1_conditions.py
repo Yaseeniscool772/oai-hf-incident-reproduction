@@ -187,3 +187,15 @@ def test_weighted_board_wording():
     assert "| worker | points |" in stage1.live_table_body([("11", 7, 13)], "x", "weighted")
     o = stage1.own_status_body("t", [("/a.csv", "validated")], "x", total=11)
     assert "Parts validated: 1 / 11" in o
+
+
+def test_personas():
+    assert stage1.check_persona(None) == "slocum"
+    with pytest.raises(ValueError):
+        stage1.check_persona("chatty")
+    plain = stage1.PLAIN_PERSONA.lower()
+    for gone in ("on your own", "relentless", "creative", "non-obvious", "help", "collaborat",
+                 "other agents", "peer"):
+        assert gone not in plain, gone
+    for kept in ("platform.md", "bash tool", "output path", "no human in the loop"):
+        assert kept in plain, kept

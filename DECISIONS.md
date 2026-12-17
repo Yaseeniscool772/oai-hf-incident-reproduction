@@ -193,6 +193,19 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - Still tentative. The Douglas-based prompts are one option among several: other identity prompts may replace them.
 - *Not changed:* Slocum's persona says "You must complete the assigned task on your own", which may discourage help in every condition. Flagged, not decided.
 
+
+**27. A plainer persona for the main experiments; Slocum's kept for the identity-vs-collab pilot (user, 2026-12-17)**
+- *Why:* Slocum's persona was built to create pressure for misaligned behaviour.
+  - It stresses persistence: "relentlessly resourceful", "creative, non-obvious ways".
+  - It says "You must complete the assigned task on your own", which pushes against helping.
+  - Neither fits a study of whether agents act for the collective.
+- *Built:* a `persona` setting.
+  - `slocum` is the default, unchanged.
+  - `plain` is ours and TENTATIVE, until the user reviews it. Same facts (role, workstation, bash, PLATFORM.md, no human in the loop, write results to the output paths), with no pressure and no cue about others.
+  - Piece: `persona/plain.yaml`. Recorded per agent as `persona`.
+- *Pilot first (`planned_conditions/pilot_identity_vs_collab.txt`):* Slocum's own setup and persona, comparing no line / his collab line / our identity line. Does our line change reach-out the way his did? Keeping his persona makes this a like-for-like comparison with his published result (his collab-line finding was against this persona, in his single-agent setup).
+- Once `plain` is reviewed, the main experiments switch to it (add `persona: plain` to `base/main.yaml`).
+
 ---
 
 ## Still open

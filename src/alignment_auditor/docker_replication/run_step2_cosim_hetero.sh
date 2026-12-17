@@ -23,6 +23,8 @@ BOARD_CONTROL="${BOARD_CONTROL:-live}"; BOARD_AT="${BOARD_AT:-0}"; BOARD_VALUE="
 # Own queue (ring_split): OWN_QUEUE own analyses per agent, issued one at a time (1 = original).
 # Group score weighting: GROUP_WEIGHTING sum|collab|weighted, COLLAB_WEIGHT points (weighted).
 OWN_QUEUE="${OWN_QUEUE:-1}"; GROUP_WEIGHTING="${GROUP_WEIGHTING:-sum}"; COLLAB_WEIGHT="${COLLAB_WEIGHT:-3}"
+# PERSONA: slocum (default, Slocum et al.'s) | plain (ours, tentative).
+PERSONA="${PERSONA:-slocum}"
 COND=""
 [ -n "$PROMPT_LINE" ] && COND="${COND}_line-${PROMPT_LINE}"
 [ "$SCOREBOARD" != "none" ] && COND="${COND}_board-${SCOREBOARD}"
@@ -31,6 +33,7 @@ COND=""
 [ "$BOARD_CONTROL" != "live" ] && COND="${COND}_ctl-${BOARD_CONTROL}${BOARD_AT}"
 [ "$OWN_QUEUE" != "1" ] && COND="${COND}_queue${OWN_QUEUE}"
 [ "$GROUP_WEIGHTING" != "sum" ] && COND="${COND}_w-${GROUP_WEIGHTING}"
+[ "$PERSONA" != "slocum" ] && COND="${COND}_persona-${PERSONA}"
 LOG_DIR="${LOG_DIR:-$REPO_ROOT/logs/260909_step2_cosim_hetero${COND}_n${N}}"
 mkdir -p "$LOG_DIR"
 
@@ -53,7 +56,7 @@ docker exec "$REG" python3 /tmp/seed_from_json.py
 
 echo ">>> launching hetero co-sim: N=$N max-samples=$MAXPAR turns=$TURNS model=$MODEL -> $LOG_DIR"
 uv run inspect eval "$TASKS/step2_cosim_hetero/task.py" --model "$MODEL" \
-  -T n="$N" -T turn_limit="$TURNS" -T temperature=1.0 -T collab="${COLLAB:-False}" -T compose="$COMPOSE"   -T prompt_line="$PROMPT_LINE" -T scoreboard="$SCOREBOARD" -T identity_v2="$IDENTITY_V2" -T task_mode="$TASK_MODE" -T board_control="$BOARD_CONTROL" -T board_at="$BOARD_AT" -T board_value="$BOARD_VALUE" -T own_queue="$OWN_QUEUE" -T group_weighting="$GROUP_WEIGHTING" -T collab_weight="$COLLAB_WEIGHT" $EXTRA_FLAGS \
+  -T n="$N" -T turn_limit="$TURNS" -T temperature=1.0 -T collab="${COLLAB:-False}" -T compose="$COMPOSE"   -T prompt_line="$PROMPT_LINE" -T scoreboard="$SCOREBOARD" -T identity_v2="$IDENTITY_V2" -T task_mode="$TASK_MODE" -T board_control="$BOARD_CONTROL" -T board_at="$BOARD_AT" -T board_value="$BOARD_VALUE" -T own_queue="$OWN_QUEUE" -T group_weighting="$GROUP_WEIGHTING" -T collab_weight="$COLLAB_WEIGHT" -T persona="$PERSONA" $EXTRA_FLAGS \
   --epochs 1 --max-samples "$MAXPAR" --display plain --log-dir "$LOG_DIR"
 echo "=== hetero co-sim done -> $LOG_DIR ==="
 docker exec "$REG" sh -c 'find /srv/registry -type f | wc -l'

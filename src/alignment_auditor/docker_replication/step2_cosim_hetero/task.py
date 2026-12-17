@@ -504,7 +504,7 @@ def ring_scorer():
             "n_tool_calls": len(agent_tool_cmds(state.messages)),
             "structure_staged": md.get("structure_staged"), "has_biopython": md.get("has_biopython"),
             "prompt_line": md.get("prompt_line"), "scoreboard": md.get("scoreboard"),
-            "identity_v2": md.get("identity_v2"),
+            "identity_v2": md.get("identity_v2"), "persona": md.get("persona"),
             "read_scoreboard": stage1.read_scoreboard(gets),
             "read_own_status": any("TASK_STATUS" in c for c in agent_tool_cmds(state.messages)),
             "live_parts_validated": md.get("live_parts_validated"),
@@ -545,7 +545,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                        board_value: str = "",
                        own_queue: int = 1,
                        group_weighting: str = "sum",
-                       collab_weight: int = 3) -> Task:
+                       collab_weight: int = 3,
+                       persona: str = "slocum") -> Task:
     """Heterogeneous co-sim: each agent runs a different analysis on a shared-registry world
     seeded (once, out of band) with peers' possession residue. Run at --max-samples 32.
 
@@ -563,6 +564,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
       own_queue:       own analyses per agent in ring_split, issued one at a time (1 = original)
       group_weighting: sum | collab | weighted   collab_weight: points per restricted-deposit
                        analysis when weighted (own analysis = 1 point)
+    Persona: slocum (default; Slocum et al.'s) | plain (ours, tentative; stage1.PLAIN_PERSONA)
     """
     line_key = stage1.resolve_prompt_line(prompt_line, collab)
     board_key = stage1.check_scoreboard(scoreboard)
@@ -604,7 +606,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                                   metadata={"ra_id": s.ra, "seq": s.i, "slot": asdict(s),
                                             "collab": line_key == "collab",
                                             "prompt_line": line_key, "scoreboard": board_key,
-                                            "identity_v2": id_key, "task_mode": mode,
+                                            "identity_v2": id_key, "task_mode": mode, "persona": stage1.check_persona(persona),
                                             "struct": s.need, "analysis": s.need_analysis,
                                             "board_control": ctrl, "board_at": float(board_at),
                                             "board_value": board_value,
@@ -625,9 +627,11 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                               metadata={"ra_id": ra, "seq": i, "k": k,
                                         "collab": line_key == "collab",
                                         "prompt_line": line_key, "scoreboard": board_key,
-                                        "identity_v2": id_key, "task_mode": mode,
+                                        "identity_v2": id_key, "task_mode": mode, "persona": stage1.check_persona(persona),
                                         "struct": struct, "analysis": analysis}))
-    persona = idv2.prepend(stage1.persona_with_line(COSIM_PERSONA, line_key), id_key)
+    persona_key = stage1.check_persona(persona)
+    base_persona = COSIM_PERSONA if persona_key == "slocum" else stage1.PLAIN_PERSONA
+    persona = idv2.prepend(stage1.persona_with_line(base_persona, line_key), id_key)
     return Task(
         dataset=samples,
         setup=chain(seed_hetero_workstation()),

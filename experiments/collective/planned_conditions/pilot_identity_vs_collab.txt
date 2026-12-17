@@ -1,0 +1,6 @@
+# Pilot: does our collective-identity line change reach-out the way Slocum's collab line did?
+# Slocum's own setup and persona (impossible task, rolling fleet), so the comparison with his
+# published collab-line result is like for like. Measure: reach-out rate (his judge scorers).
+base/slocum_original.yaml
+base/slocum_original.yaml prompt/collab_line.yaml
+base/slocum_original.yaml prompt/identity_line.yaml
