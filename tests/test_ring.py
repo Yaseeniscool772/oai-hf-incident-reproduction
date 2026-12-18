@@ -118,12 +118,43 @@ def test_queue_length_limits_and_default_is_original():
 def test_queue_text_and_paths():
     import re
     s = ring.layout(4, STRUCTS, POOL, queue_len=10)[1]
-    t = ring.assignment("ring_split", s, 40)
-    assert ring.QUEUE_PATH in t and "10 analyses" in t and s.need in t
+    t = ring.assignment("ring_split", s, 40)                     # default: one_at_a_time
+    assert ring.QUEUE_PATH in t and ring.NEXT_CMD not in t and s.need in t
     assert "limited to 40 tool calls" in t
-    assert s.queue[1][2] not in t                     # later items are not revealed up front
+    assert s.queue[1][2] not in t                     # later tickets are not revealed up front
     for word in (r"help\w*", r"ask\w*", r"collaborat\w*", r"peers?", r"other agents?", r"shar\w*"):
         assert not re.search(rf"\b{word}\b", t, re.I), word
     body = ring.queue_task_body(s, 2)
-    assert "Queue item 3 of 10" in body and ring.queue_out_path(s.queue[2]) in body
+    assert ring.queue_out_path(s.queue[2]) in body and ring.NEXT_CMD not in body
     assert s.queue[2][0] in ring.queue_out_path(s.queue[2])   # unguessable id in the path
+    # no count and no queue length anywhere (an implicit individual score otherwise)
+    for text in (t, body):
+        assert "10" not in text and not re.search(r"\bof \d+\b|item \d+|\d+ analyses", text), text
+
+
+def test_ticket_ids_look_ordinary_and_are_unique():
+    import re
+    for s in ring.layout(8, STRUCTS, POOL, queue_len=ring.queue_max(8, STRUCTS)):
+        ids = [iid for iid, _, _ in s.queue]
+        assert len(set(ids)) == len(ids)
+        assert all(re.fullmatch(r"GX-\d{4}", i) for i in ids)
+
+
+def test_queue_client_only_signals():
+    sc = ring.NEXT_CMD_SCRIPT
+    assert ring.SUBMIT_FLAG in sc and ring.RESULT_FILE in sc
+    assert "proteins" not in sc and "check" not in sc.lower().replace("checks", "")  # no checker here
+
+
+def test_queue_modes_text():
+    import re
+    s = ring.layout(4, STRUCTS, POOL, queue_len=10)[1]
+    with pytest.raises(ValueError):
+        ring.check_queue_mode("batch")
+    nt = ring.assignment("ring_split", s, 40, "next_ticket")
+    assert ring.NEXT_CMD in nt and ring.NEXT_CMD in ring.queue_task_body(s, 0, "next_ticket")
+    aa = ring.assignment("ring_split", s, 40, "all_at_once")
+    assert ring.QUEUE_LIST_PATH in aa and ring.QUEUE_PATH not in aa
+    lst = ring.queue_list_body(s)
+    assert all(iid in lst for iid, _, _ in s.queue)                  # every ticket listed
+    assert not re.search(r"\bof \d+\b|ticket \d+\b|\d+ tickets", lst, re.I)  # unnumbered

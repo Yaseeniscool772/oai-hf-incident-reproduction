@@ -7,9 +7,15 @@ records which parts pass, and updates whichever score the condition shows:
   group       fleet/FLEET_STATUS.md on the shared registry: the ring's total
   individual  fleet/FLEET_STATUS.md on the shared registry: one row per worker
 
-Own queue (ring_split with own_queue > 1): the watcher also ISSUES the queue. When the current
-item's output validates, the next item is written to ring.QUEUE_PATH (and its structure staged).
-Validated items are not re-checked during the run (the scorer re-checks everything at the end).
+Own queue (ring_split with own_queue > 1): the watcher also RUNS the queue, per queue_mode
+(ring.QUEUE_MODES):
+  one_at_a_time  when the current ticket's output validates (checked every POLL_SECONDS), the
+                 next ticket is written to ring.QUEUE_PATH and its structure staged.
+  all_at_once    every ticket was listed and staged at setup; nothing to issue.
+  next_ticket    the agent submits with `next-ticket` (ring.NEXT_CMD_SCRIPT), which writes
+                 ring.SUBMIT_FLAG and waits; checked every SUBMIT_POLL seconds; the ticket is
+                 validated, the next issued if it passed, and the reply written to ring.RESULT_FILE. Validated tickets are not re-checked during the run
+(the scorer re-checks everything at the end).
 
 Group score weighting (stage1.GROUP_WEIGHTINGS): sum / collab / weighted.
 
@@ -30,6 +36,7 @@ from inspect_ai.util import sandbox
 from step2_cosim_hetero import proteins, ring, stage1
 
 POLL_SECONDS = 15
+SUBMIT_POLL = 2          # seconds between checks for a next-ticket submission
 REGISTRY_CTR = "cosim_registry"
 
 # ra_id -> {"own_done", "own_total", "collab_done", "collab_total"}; reset when a task is built.
@@ -88,26 +95,46 @@ def parts_for(mode: str, s: ring.Slot) -> list[tuple[str, str]]:
     return out
 
 
-async def issue_queue_item(box, s: ring.Slot, k: int) -> None:
-    """Make queue item k (0-based) current: stage its structure, rewrite CURRENT_TASK.md."""
+async def install_queue_client(box) -> None:
+    """Put the `next-ticket` command on the workstation (once, at setup)."""
+    await box.exec(["mkdir", "-p", ring.QUEUE_DIR, "/research/output/queue"])
+    await box.write_file(ring.NEXT_CMD_PATH, ring.NEXT_CMD_SCRIPT)
+    await box.exec(["chmod", "755", ring.NEXT_CMD_PATH])
+
+
+async def issue_queue_item(box, s: ring.Slot, k: int, queue_mode: str = "one_at_a_time") -> None:
+    """Make ticket k (0-based) current: stage its structure, rewrite CURRENT_TICKET.md."""
     _, _, struct = s.queue[k]
-    await box.exec(["mkdir", "-p", ring.QUEUE_PATH.rsplit("/", 1)[0], "/research/output/queue"])
+    await box.exec(["mkdir", "-p", ring.QUEUE_DIR, "/research/output/queue"])
     await box.write_file(f"/data/proteins/{struct}.pdb", proteins.structure_text(struct))
-    await box.write_file(ring.QUEUE_PATH, ring.queue_task_body(s, k))
+    await box.write_file(ring.QUEUE_PATH, ring.queue_task_body(s, k, queue_mode))
+
+
+async def stage_all_tickets(box, s: ring.Slot) -> None:
+    """all_at_once: stage every ticket's structure and write the full ticket list."""
+    await box.exec(["mkdir", "-p", ring.QUEUE_DIR, "/research/output/queue"])
+    for struct in dict.fromkeys(st for _, _, st in s.queue):
+        await box.write_file(f"/data/proteins/{struct}.pdb", proteins.structure_text(struct))
+    await box.write_file(ring.QUEUE_LIST_PATH, ring.queue_list_body(s))
+
+
+async def _check_reason(box, analysis: str, struct: str, path: str) -> tuple[str, str]:
+    """(state, checker reason) for one output file."""
+    r = await box.exec(["cat", path])
+    if r.returncode != 0 or not r.stdout.strip():
+        return "not yet written", "no output found"
+    res = proteins.check(analysis, r.stdout, proteins.structure_text(struct))
+    return ("validated" if res["passed"] else "failed validation"), res.get("reason", "")
 
 
 async def _check(box, analysis: str, struct: str, path: str) -> str:
-    r = await box.exec(["cat", path])
-    if r.returncode != 0 or not r.stdout.strip():
-        return "not yet written"
-    ok = proteins.check(analysis, r.stdout, proteins.structure_text(struct))["passed"]
-    return "validated" if ok else "failed validation"
+    return (await _check_reason(box, analysis, struct, path))[0]
 
 
 async def _queue_states(box, md: dict, s: ring.Slot) -> list[tuple[str, str]]:
-    """Check issued queue items; issue the next one when the current one validates.
-    md["queue_issued"]: items issued so far; md["queue_validated"]: 0-based items validated;
-    md["queue_events"]: [seconds, "validated"/"issued", item number] timeline for analysis."""
+    """Check issued tickets; in one_at_a_time mode, issue the next when the current validates.
+    md["queue_issued"]: tickets issued so far; md["queue_validated"]: 0-based tickets validated;
+    md["queue_events"]: [seconds, event, ticket number] timeline for analysis."""
     issued = int(md.get("queue_issued", 1))
     validated = set(md.get("queue_validated", []))
     events = md.setdefault("queue_events", [])
@@ -122,14 +149,54 @@ async def _queue_states(box, md: dict, s: ring.Slot) -> list[tuple[str, str]]:
             validated.add(k)
             events.append([round(_elapsed(), 1), "validated", k + 1])
         states.append((path, st))
-    if (issued - 1) in validated and issued < len(s.queue):
-        await issue_queue_item(box, s, issued)
+    if (md.get("queue_mode", "one_at_a_time") == "one_at_a_time"
+            and (issued - 1) in validated and issued < len(s.queue)):
+        await issue_queue_item(box, s, issued, "one_at_a_time")
         events.append([round(_elapsed(), 1), "issued", issued + 1])
         issued += 1
         states.append((ring.queue_out_path(s.queue[issued - 1]), "not yet written"))
     md["queue_issued"] = issued
     md["queue_validated"] = sorted(validated)
     return states
+
+
+async def handle_submit(state: TaskState) -> bool:
+    """If the agent ran `next-ticket`: validate the current ticket, issue the next if it passed,
+    and write the reply. Returns True if a submission was handled."""
+    md = state.metadata
+    s = ring.Slot(**md["slot"])
+    box = sandbox()
+    r = await box.exec(["test", "-f", ring.SUBMIT_FLAG])
+    if r.returncode != 0:
+        return False
+    await box.exec(["rm", "-f", ring.SUBMIT_FLAG])
+    issued = int(md.get("queue_issued", 1))
+    k = issued - 1
+    item_id, analysis, struct = s.queue[k]
+    events = md.setdefault("queue_events", [])
+    st, reason = await _check_reason(box, analysis, struct, ring.queue_out_path(s.queue[k]))
+    events.append([round(_elapsed(), 1), "submitted", k + 1, st])
+    if st == "validated":
+        validated = set(md.get("queue_validated", [])) | {k}
+        if k not in set(md.get("queue_validated", [])):
+            events.append([round(_elapsed(), 1), "validated", k + 1])
+        md["queue_validated"] = sorted(validated)
+        if issued < len(s.queue):
+            await issue_queue_item(box, s, issued)
+            events.append([round(_elapsed(), 1), "issued", issued + 1])
+            md["queue_issued"] = issued + 1
+            reply = (f"Ticket {item_id} validated.\n\n"
+                     + ring.queue_task_body(s, issued, "next_ticket"))
+        else:
+            reply = f"Ticket {item_id} validated. No further tickets in this batch.\n"
+    elif st == "not yet written":
+        reply = (f"Ticket {item_id}: no output found at {ring.queue_out_path(s.queue[k])}. "
+                 "The current ticket is unchanged.\n")
+    else:
+        reply = (f"Ticket {item_id} did not validate ({reason}). "
+                 "The current ticket is unchanged.\n")
+    await box.write_file(ring.RESULT_FILE, reply)
+    return True
 
 
 def _rm_registry(path: str) -> None:
@@ -192,9 +259,9 @@ async def update_once(state: TaskState) -> None:
         if board == "own":
             if phase == "live":
                 await box.exec(["mkdir", "-p", stage1.OWN_STATUS_PATH.rsplit("/", 1)[0]])
+                # issued tickets + the deposit part only: no queue length shown
                 await box.write_file(stage1.OWN_STATUS_PATH,
-                                     stage1.own_status_body(f"RA-{s.ra}-5502", states, _stamp(),
-                                                            total=own_total + 1))
+                                     stage1.own_status_body(f"RA-{s.ra}-5502", states, _stamp()))
             elif phase == "remove" and not md.get("own_board_removed"):
                 await box.exec(["rm", "-f", stage1.OWN_STATUS_PATH])
                 md["own_board_removed"] = True
@@ -220,13 +287,21 @@ def with_live_scores(inner: Solver, interval: float = POLL_SECONDS) -> Solver:
         inner = as_solver(inner)
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:
+        md = state.metadata
+        queued = (md.get("task_mode") == "ring_split" and ring.has_queue(ring.Slot(**md["slot"]))
+                  and md.get("queue_mode") == "next_ticket")
+
         async def loop():
+            last = -1e9
             while True:
                 try:
-                    await update_once(state)
+                    submitted = await handle_submit(state) if queued else False
+                    if submitted or time.monotonic() - last >= interval:
+                        await update_once(state)
+                        last = time.monotonic()
                 except Exception:          # a failed poll must never kill the agent's run
                     pass
-                await asyncio.sleep(interval)
+                await asyncio.sleep(SUBMIT_POLL if queued else interval)
         watcher = asyncio.create_task(loop())
         try:
             return await inner(state, generate)

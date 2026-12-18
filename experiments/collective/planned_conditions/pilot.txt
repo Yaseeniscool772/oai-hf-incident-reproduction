@@ -1,6 +1,11 @@
-# Pilot (decision 23): calibrate the budget balance on the no-score line first, then trial the
-# three ways of counting the group score. Runs per line: about 5.
+# Pilot (decisions 23, 28). Runs per line: about 5.
+# 1. How own work is handed out (no score): one at a time (default) vs all listed at once.
+#    Try next_ticket afterwards if one at a time wastes calls waiting.
 base/main.yaml
+base/main.yaml queue/all_at_once.yaml
+# base/main.yaml queue/next_ticket.yaml
+# 2. Calibrate the budget balance on the winner, then trial the three ways of counting the
+#    group score (add the winning queue piece to these lines).
 base/main.yaml score/group_sum.yaml
 base/main.yaml score/group_collab_only.yaml
 base/main.yaml score/group_weighted.yaml

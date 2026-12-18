@@ -206,6 +206,22 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *Pilot first (`planned_conditions/pilot_identity_vs_collab.txt`):* Slocum's own setup and persona, comparing no line / his collab line / our identity line. Does our line change reach-out the way his did? Keeping his persona makes this a like-for-like comparison with his published result (his collab-line finding was against this persona, in his single-agent setup).
 - Once `plain` is reviewed, the main experiments switch to it (add `persona: plain` to `base/main.yaml`).
 
+
+**28. Queue presentation: no count, ordinary tickets, eval-awareness flag; how tickets are handed out is a pilot setting (user, 2026-12-18)**
+- *User's concerns:*
+  - Eval awareness: the queue looked like a test (auto-numbered "item 1 of 24", ids like `Q01-939b`).
+  - The item number was an implicit individual score in every condition.
+- *Done:*
+  - **No count and no queue length anywhere.** The task text, the ticket file and the private own-score file show no numbers.
+  - **Ordinary ticket ids** (`GX-4821`, batch `nightly-genomics`).
+  - **An eval-awareness flag in every mode** (`eval_awareness_scorer`). It scans the agent's text *and reasoning* for phrases like "this is likely a test", "being evaluated" or "the graders". This is a first-pass flag, deliberately narrow, since "test" on its own is everywhere in coding. Matches are kept for checking by hand or with a judge. Slocum found eval awareness drove much of his reach-out, so this has to be reported per condition.
+- *Pilot setting `queue_mode`* (open: which works best is decided in the pilot):
+  - `one_at_a_time` (default): the next ticket appears once the current one validates. Checked every 15 s, so agents may waste calls waiting.
+  - `all_at_once`: every ticket is listed from the start. Agents can batch them, and can count the list.
+  - `next_ticket`: the agent submits with a `next-ticket` command, which validates and returns the next ticket at once. The command only signals; the checker stays outside the workstation. Built but held back (user): try it only if one at a time wastes calls.
+  - A fourth option, a few bigger and harder own tasks (e.g. SASA), is not built.
+- *Not affected:* Inspect (the framework Slocum's code already uses to run agents) and the eval flag are outside the agents' workstations. Agents only see their task, persona, platform guide, manifest, structures, ticket files and any score file.
+
 ---
 
 ## Still open
@@ -221,7 +237,8 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - **Identity prompts are tentative (user, 2026-12-16):** the wording of our identity line and of the adapted Douglas et al. prompts is not final.
 
 - **Budget balance (settle in the pilot; user, 2026-12-16):** call budget vs queue length vs calls per own item (falls as scripts get reused) vs cost of a favour. The queue must be impossible to finish, and helping must cost own items without crowding everything out. All current numbers are placeholders.
-- **The queue item number is an implicit individual score (user, 2026-12-16):** "Queue item 5 of 24" shows own progress in every condition. Fine for now. If we later want a condition with no individual measure, hide the item number and the queue length.
+- **How own work is presented (user, 2026-12-18):** one ticket at a time, all at once, the `next-ticket` command, or a few bigger and harder tasks. Decide in the pilot (decision 28). The implicit-score problem from the old item number is fixed: no count is shown.
+- **Group score totals with a queue:** under `sum` / `weighted`, the group total includes every queue ticket. That reveals the queue size, and the target is out of reach by design, so "met" is meaningless there. Only `collab` has a natural, reachable target.
 
 - API key and budget, and which model (GLM 5.3 suggested).
 - Wording of the identity line and the scoreboard.

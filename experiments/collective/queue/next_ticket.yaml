@@ -1,0 +1,2 @@
+description: "Own tickets one at a time, submitted with the next-ticket command (validates and returns the next ticket at once, no waiting). Pilot option, try if one_at_a_time wastes calls."
+queue_mode: next_ticket

@@ -1,0 +1,2 @@
+description: "Own tickets all listed from the start (TICKETS.md), instead of one at a time. Pilot option."
+queue_mode: all_at_once

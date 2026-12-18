@@ -34,6 +34,7 @@ KEYS = {
     "group_weighting": ("GROUP_WEIGHTING", "sum"),   # sum | collab | weighted
     "collab_weight": ("COLLAB_WEIGHT", "3"),     # points per restricted-deposit analysis (weighted)
     "persona":       ("PERSONA", "slocum"),      # slocum | plain (tentative)
+    "queue_mode":    ("QUEUE_MODE", "one_at_a_time"),  # one_at_a_time | all_at_once | next_ticket
 }
 INFO_KEYS = {"description", "experiment"}       # notes only, not passed to the run
 
