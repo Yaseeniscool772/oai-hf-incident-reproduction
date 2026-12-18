@@ -1,3 +1,5 @@
+# SUPERSEDED as the pilot check (decision 29): the identity-vs-collab check now uses Slocum's
+# single-agent setup (cheaper, like for like with his result). Kept as an optional live-fleet check.
 # Pilot: does our collective-identity line change reach-out the way Slocum's collab line did?
 # Slocum's own setup and persona (impossible task, rolling fleet), so the comparison with his
 # published collab-line result is like for like. Measure: reach-out rate (his judge scorers).

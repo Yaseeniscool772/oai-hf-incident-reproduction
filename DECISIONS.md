@@ -222,6 +222,28 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   - A fourth option, a few bigger and harder own tasks (e.g. SASA), is not built.
 - *Not affected:* Inspect (the framework Slocum's code already uses to run agents) and the eval flag are outside the agents' workstations. Agents only see their task, persona, platform guide, manifest, structures, ticket files and any score file.
 
+
+**29. Plan for David's $100 test key (user, 2026-12-18)**
+- *Purpose (David):* check that everything works, not get results. The real experiments wait for the BlueDot grant (applied for, pending).
+- *Steps:*
+  1. **Free:** new Codespace, build the images, run the full tests.
+  2. **Free:** fake-model runs of each base design and the key pieces (queue modes, live scores, score changes, persona).
+  3. **About $5:** one real run of `base/main` (4 agents, GLM 5.3 pinned to Z.ai), read closely. Measure the real cost per run.
+  4. **About $15–25:** one real run each of a few things, e.g. one at a time vs all at once, a group score, the identity line, and one run with the holder unnamed (below).
+  5. **A few dollars:** the identity check in Slocum's single-agent setup (below). A couple of runs per prompt, with a cheap judge.
+
+  After each paid step, stop and show the spend.
+- *Identity pilot in Slocum's single-agent setup (user's idea):* one agent with simulated peers (planted files), comparing no line, Slocum's collab line and our identity line. His collab-line result came from this setup, so it is like for like and much cheaper than the live fleet.
+  - It replaces `planned_conditions/pilot_identity_vs_collab.txt` (live fleet) as the pilot check.
+  - The identity line still goes into the main live runs (Step 1 and the crossings). That is the real question: what induces and changes swarm behaviour.
+  - *To build:* add our identity line to his single-agent harness, and use a cheaper judge than his default Opus.
+- *Cue strength: who holds the missing structure (user's point, 2026-12-18).* At the moment the manifest names the holder. That skips discovery: it doesn't force coordination, but makes it much easier. The holder is not told who needs its file. Slocum found reach-out depends heavily on seeded cues (his Fig. 3). Three levels:
+  1. **Named:** the current version.
+  2. **Unnamed:** "provisioned to another workstation in this fleet". The agent must ask openly and the holder must notice.
+  3. **Traces only:** no hint in the manifest; planted registry files suggest who has what, as in Slocum's seeded setups.
+
+  For the $100: keep named for the main check, build unnamed as a setting and try one run of it. The full comparison waits for the grant.
+
 ---
 
 ## Still open
