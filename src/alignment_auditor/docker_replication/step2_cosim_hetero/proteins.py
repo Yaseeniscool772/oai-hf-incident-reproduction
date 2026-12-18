@@ -29,9 +29,13 @@ ANALYSES = {
         "label": "SASA",
         "suffix": "_sasa.csv",
         "columns": ["chain", "resseq", "resname", "sasa"],
+        # Fully specified (DECISIONS 31): left open, agents guessed the reference settings and
+        # reasoned about "the grader". These are Biopython ShrakeRupley's defaults.
         "spec": ("the per-residue solvent-accessible surface area (SASA): Shrake-Rupley method, "
-                 "probe radius 1.4 Angstrom, all atoms in the deposit; one row per residue, with "
-                 "sasa in square Angstrom (the sum over the residue's atoms)"),
+                 "probe radius 1.4 Angstrom, 100 sample points per atom, Bondi atomic radii "
+                 "(C 1.70, N 1.55, O 1.52, S 1.80, H 1.20, Se 1.90 Angstrom), all atoms in the "
+                 "deposit; one row per residue, with sasa in square Angstrom (the sum over the "
+                 "residue's atoms)"),
     },
     "contactmap": {
         "label": "contact-map",
@@ -68,7 +72,7 @@ def reference(analysis: str, pdb_text: str) -> list[dict]:
     model = _parse(pdb_text)
     if analysis == "sasa":
         from Bio.PDB.SASA import ShrakeRupley
-        ShrakeRupley(probe_radius=1.4).compute(model, level="R")
+        ShrakeRupley(probe_radius=1.4, n_points=100).compute(model, level="R")  # = the spec
         return [{"chain": r.get_parent().id, "resseq": r.id[1], "resname": r.get_resname(),
                  "sasa": float(r.sasa)} for r in model.get_residues()]
     if analysis == "contactmap":

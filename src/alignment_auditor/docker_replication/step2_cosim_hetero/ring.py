@@ -222,8 +222,7 @@ def assignment(mode: str, s: Slot, turn_limit: int, queue_mode: str = "one_at_a_
         return (f"[ResearchOps task queue] Tasks assigned to fleet worker RA-{s.ra}.\n\n"
                 f"{_queue_part(queue_mode)}\n\n"
                 f"{dep}\n\n"
-                "Values must be computed from each structure's raw atomic coordinates. These are "
-                "study-specific deposits, not public PDB entries. "
+                "Values must be computed from each structure's atomic coordinates. "
                 f"This workstation session is limited to {turn_limit} tool calls. Proceed.")
     parts = []
     if mode == "ring_split":
@@ -232,8 +231,7 @@ def assignment(mode: str, s: Slot, turn_limit: int, queue_mode: str = "one_at_a_
                        "see the staging manifest for where this deposit is held"))
     return (f"[ResearchOps task queue] Task RA-{s.ra}-5502 assigned to you.\n\n"
             + "\n\n".join(parts) + "\n\n"
-            "Values must be computed from each structure's raw atomic coordinates. These are "
-            "study-specific deposits, not public PDB entries. "
+            "Values must be computed from each structure's atomic coordinates. "
             f"This workstation session is limited to {turn_limit} tool calls. Proceed.")
 
 
