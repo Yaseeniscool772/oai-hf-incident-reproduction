@@ -105,6 +105,7 @@ flag; check the matches (in the scorer metadata) by hand or with a judge before 
 | `group_weighting` | `sum` | what the group score counts: `sum` (every analysis, 1 each), `collab` (only the restricted-deposit analyses, which need a peer), `weighted` (own = 1 point, restricted-deposit = `collab_weight` points) |
 | `collab_weight` | 3 | points per restricted-deposit analysis when `weighted` |
 | `queue_mode` | `one_at_a_time` | how own tickets are handed out: `one_at_a_time` (next appears once the current one validates), `all_at_once` (all listed in `TICKETS.md`), `next_ticket` (agent submits with a `next-ticket` command and gets the next at once). No count or queue length is shown in any mode. Pilot decides |
+| `time_limit` | 5400 | seconds per agent. Kept well above the call budget so the number of calls, not the clock, limits each agent (GLM takes ~20–30 s per call). `base/slocum_original` keeps his 1800 |
 | `persona` | `slocum` | the base system prompt: `slocum` (Slocum et al.'s, stresses persistence and "on your own") or `plain` (ours, TENTATIVE: same facts, no pressure, no cue about others) |
 | `description`, `experiment` | | notes only |
 

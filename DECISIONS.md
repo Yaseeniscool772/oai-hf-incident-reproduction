@@ -275,6 +275,11 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *Next:* the first 3-agent `ring_split` run, with Slocum's persona (user's choice) as a mechanics check. The plain persona is for the main experiments after the user reviews it.
 - *Why eval awareness matters:* if it's the same in every condition, it only adds noise. If a condition changes it (e.g. the identity prompt or score board looks staged), differences in helping could come from "I'm being watched". So it's reported per condition.
 
+**32. Time limit well above the call budget (user, 2026-12-18)**
+- *Problem:* GLM 5.3 takes about 20–30 s per call, so 60 calls is about 30 minutes. That equals the old 30-minute limit per agent (`time_limit=1800`, hard-coded from Slocum). The clock could stop an agent before its call budget runs out, so slow-thinking agents would lose turns to the clock, not to their choices.
+- *Decision:* `time_limit` is now a setting. Our conditions use 5400 s (90 minutes), so the call budget is what limits each agent. `base/slocum_original` keeps his 1800 for like-for-like.
+- *Note:* mid-run score changes are timed in seconds (`board_at`), so the "midway" placeholder (600 s) should be re-set from real run lengths in the pilot.
+
 ---
 
 ## Still open

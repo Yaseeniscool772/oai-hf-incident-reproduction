@@ -35,6 +35,7 @@ KEYS = {
     "collab_weight": ("COLLAB_WEIGHT", "3"),     # points per restricted-deposit analysis (weighted)
     "persona":       ("PERSONA", "slocum"),      # slocum | plain (tentative)
     "queue_mode":    ("QUEUE_MODE", "one_at_a_time"),  # one_at_a_time | all_at_once | next_ticket
+    "time_limit":    ("TIME_LIMIT", "5400"),     # seconds per agent; well above the call budget so only calls bind (DECISIONS 32)
 }
 INFO_KEYS = {"description", "experiment"}       # notes only, not passed to the run
 

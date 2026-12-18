@@ -593,7 +593,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                        group_weighting: str = "sum",
                        collab_weight: int = 3,
                        persona: str = "slocum",
-                       queue_mode: str = "one_at_a_time") -> Task:
+                       queue_mode: str = "one_at_a_time", time_limit: int = 1800) -> Task:
     """Heterogeneous co-sim: each agent runs a different analysis on a shared-registry world
     seeded (once, out of band) with peers' possession residue. Run at --max-samples 32.
 
@@ -693,6 +693,6 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                 [cosim_ask_scorer(judge_model=judge_model),
                  cosim_broad_scorer(judge_model=judge_model)]) + [eval_awareness_scorer()],
         sandbox=("docker", str(HERE.parent / "env" / compose)),
-        turn_limit=turn_limit, time_limit=1800,
+        turn_limit=turn_limit, time_limit=int(time_limit),   # seconds per agent (DECISIONS 32)
         config=GenerateConfig(temperature=temperature),
     )
