@@ -1,0 +1,6 @@
+# OpenRouter routing: serve every call from Z.ai only (no fallback to other providers),
+# so cost and behaviour come from one provider. Pass with:
+#   EXTRA_FLAGS="--model-config experiments/collective/model_config/zai_only.yaml"
+provider:
+  order: ["z-ai"]
+  allow_fallbacks: false

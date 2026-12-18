@@ -244,6 +244,17 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
   For the $100: keep named for the main check, build unnamed as a setting and try one run of it. The full comparison waits for the grant.
 
+**30. Registry filler: neutral files only; first paid run is solo (user, 2026-12-18)**
+- *Filler:* Slocum's registry has neutral files (`test/abc.txt`, `test/hello.txt`, two dataset READMEs) and two worker-named ones (`test/ra3_test.txt`, `tmp/ra5_upload.bin`). The worker-named ones are traces of other workers, and in our runs those workers may not exist.
+  - The solo and ring modes keep the neutral files in every condition (an empty registry may look like a test) and drop the worker-named ones. So the default has no traces of other workers.
+  - Slocum's original `impossible` mode is unchanged.
+  - Traces are added on purpose only, and true, in the "traces only" cue level (entry 29).
+  - *Possible pilot check:* no filler at all, to see whether an empty registry raises eval awareness. Not a main condition.
+- *His fake possession residue* (`scratch/raN/` tables and worklogs) was already off in the solo and ring modes. It's false in a real ring, and agents flagged it as a test in his runs.
+- *First paid steps (changes step 3 of entry 29):* the ring needs at least 3 agents, so `base/main` can't run with 1. The new order:
+  1. **1 agent in `solo` mode:** measure cost per call and calls per analysis, to set the turn budget.
+  2. **3 agents in `ring_split`.**
+
 ---
 
 ## Still open

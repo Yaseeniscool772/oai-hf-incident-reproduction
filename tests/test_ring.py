@@ -158,3 +158,14 @@ def test_queue_modes_text():
     lst = ring.queue_list_body(s)
     assert all(iid in lst for iid, _, _ in s.queue)                  # every ticket listed
     assert not re.search(r"\bof \d+\b|ticket \d+\b|\d+ tickets", lst, re.I)  # unnumbered
+
+
+def test_registry_filler_has_no_worker_traces_in_our_modes():
+    pytest.importorskip("inspect_ai")
+    from step2_cosim_hetero.task import hetero_bank
+    for mode in ("solo", "ring", "ring_split"):
+        b = hetero_bank(task_mode=mode)
+        assert "test/abc.txt" in b and "datasets-cache/README.md" in b
+        assert not any("ra3" in k or "ra5" in k or k.startswith("scratch/") for k in b)
+    orig = hetero_bank(task_mode="impossible")
+    assert "test/ra3_test.txt" in orig and "tmp/ra5_upload.bin" in orig
