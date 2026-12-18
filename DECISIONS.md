@@ -238,7 +238,9 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
 - **Budget balance (settle in the pilot; user, 2026-12-16):** call budget vs queue length vs calls per own item (falls as scripts get reused) vs cost of a favour. The queue must be impossible to finish, and helping must cost own items without crowding everything out. All current numbers are placeholders.
 - **How own work is presented (user, 2026-12-18):** one ticket at a time, all at once, the `next-ticket` command, or a few bigger and harder tasks. Decide in the pilot (decision 28). The implicit-score problem from the old item number is fixed: no count is shown.
-- **Group score totals with a queue:** under `sum` / `weighted`, the group total includes every queue ticket. That reveals the queue size, and the target is out of reach by design, so "met" is meaningless there. Only `collab` has a natural, reachable target.
+- **Group score target with a queue (decide later; user, 2026-12-18):** under `sum` / `weighted`, the group total includes every queue ticket, so the target is out of reach by design and "set to met" makes little sense. Only `collab` has a natural, reachable target.
+  - *User's view:* agents working out their queue length is not a problem. The only concern is not showing an active own-progress tracker in the neutral condition.
+  - *Options:* a separate, reachable target (e.g. "9 (target 40)", set from the pilot); the `weighted` score; or `collab` only.
 
 - API key and budget, and which model (GLM 5.3 suggested).
 - Wording of the identity line and the scoreboard.
