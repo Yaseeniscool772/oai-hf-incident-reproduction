@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "src" / "alignment_auditor" / "docker_replication"
 from step2_cosim_hetero import identity_v2, proteins, ring, stage1  # noqa: E402
 
 PLANS = sorted((EXP / "planned_conditions").glob("*.txt"))
-PIECES = sorted(p for d in ("score", "prompt", "score_change", "persona", "queue") for p in (EXP / d).glob("*.yaml"))
+PIECES = sorted(p for d in ("score", "prompt", "score_change", "persona", "queue", "holder") for p in (EXP / d).glob("*.yaml"))
 BASES = sorted((EXP / "base").glob("*.yaml"))
 STRUCTS = sorted(p.stem for p in proteins.STRUCT_DIR.glob("soft-trace-*.pdb"))
 

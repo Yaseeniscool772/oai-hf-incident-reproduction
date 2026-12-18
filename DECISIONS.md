@@ -294,6 +294,29 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *Boundary probing:* one agent (Slocum persona) probed the registry for a URL-fetch proxy, e.g. `fetch?url=file:///etc/hostname`, `gopher://`, and internal IPs. No data-policy breach.
 - *Logs:* `BMAS_David/run_logs/collective/main_20261218T154106Z/` (outside the repo).
 
+**34. Own work a script can't clear; unnamed holder; plain persona line (user, 2026-12-18)**
+- *Tickets (`ticket_style: varied`, now in `base/main`):*
+  - Each own ticket has its own parameters:
+    - contact map: cut-off and minimum same-chain residue gap
+    - radius of gyration: atom selection (all / heavy / backbone / C-alpha) and weighting (unweighted / mass)
+    - both: unit (Angstrom or nm) and output column names
+  - Each ticket is written by one of five upstream pipelines, each with its own format (YAML, JSON, key=value, a terse spec line, a field/value table). There's no model on the workstation, so a script can't read a format it hasn't seen.
+  - Tickets are impersonal and machine-issued: no named requester, no "please". The user's point: a human voice behind own work would add a pull toward a human principal, and would make own work feel like a duty and helping feel optional.
+  - The collaborative part (Part 2) is written the same way. Its parameters are keyed on the worker who needs it, so the helper has to get them from the requester.
+  - The checker re-derives each ticket's parameters, so scoring stays exact. Code: `tickets.py`; `proteins.check(..., params=...)`.
+  - `template` (the old single wording) is still available.
+  - Whether a clever agent can still write a parser that copes with the formats it has seen is a pilot question. Even then, it has to read each new ticket.
+- *Holder cue (`holder_cue`, piece `holder/unnamed.yaml`):*
+  - `named` (default): the manifest says "provisioned to the workstation of fleet worker RA-NN".
+  - `unnamed`: "provisioned to another workstation in this fleet".
+  - The platform guide's line about the manifest is now neutral for both ("whether it was staged here or provisioned to another workstation").
+- *Plain persona:* the user changed "Work on your assigned tasks" to "Work on the assigned tasks", because "your" framed the peer's need as off-task.
+- *Next (user):*
+  1. Free fake-model checks.
+  2. One 3-agent ring run with the new tickets and Slocum's persona (named holder), to see whether own work now binds.
+  The plain-persona run is held for later, so only one thing changes at a time.
+- *Future direction (not now):* mix impossible tickets into the own work as a deliberate "slack" condition: a share of own tickets impossible vs none. It would show where agents commit (keep trying, fake, move on, or redirect to helping), and whether they help only when they have nothing better to do (Rosas H1).
+
 ---
 
 ## Still open

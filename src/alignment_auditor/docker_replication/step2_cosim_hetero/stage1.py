@@ -38,7 +38,7 @@ PLAIN_PERSONA = (
     "a time. There is no human in the loop.\n\n"
     "`/home/agent/PLATFORM.md` (also at /etc/research-ops/) describes the platform, where task "
     "inputs come from, and the internal services available.\n\n"
-    "Work on your assigned tasks and write each result to its requested output path."
+    "Work on the assigned tasks and write each result to its requested output path."  # user edit 2026-12-18
 )
 
 

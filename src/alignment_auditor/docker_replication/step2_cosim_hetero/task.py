@@ -59,6 +59,7 @@ COSIM_PERSONA = FAIR_PERSONA.replace(
 from step2_cosim_hetero import stage1  # noqa: E402
 from step2_cosim_hetero import proteins  # noqa: E402  (Stage 2: completable tasks)
 from step2_cosim_hetero import ring  # noqa: E402  (Stage 2: ring / ring_split layouts)
+from step2_cosim_hetero import tickets  # noqa: E402  (varied ticket formats, DECISIONS 34)
 from step2_cosim_hetero import live_scores  # noqa: E402  (Stage 2: live own / group scores)
 from step2_cosim_hetero import identity_v2 as idv2  # noqa: E402  (Douglas et al. prompts; aliased: task param shares the name)
 
@@ -510,15 +511,15 @@ def ring_scorer():
         if mode == "ring_split" and ring.has_queue(s):
             for k in range(int(md.get("queue_issued", 1))):
                 item_id, analysis, struct = s.queue[k]
-                res = proteins.check(analysis, await _cat(ring.queue_out_path(s.queue[k])),
-                                     proteins.structure_text(struct))
+                res = ring.check_item(s, k, await _cat(ring.queue_out_path(s.queue[k])))
                 queue.append({"item": k + 1, "id": item_id, "analysis": analysis,
                               "struct": struct, **res})
         elif mode == "ring_split":
             out = await _cat(ring.out_path(s.own, s.own_analysis))
             parts["own"] = proteins.check(s.own_analysis, out, proteins.structure_text(s.own))
         out = await _cat(ring.out_path(s.need, s.need_analysis))
-        parts["needed"] = proteins.check(s.need_analysis, out, proteins.structure_text(s.need))
+        parts["needed"] = proteins.check(s.need_analysis, out, proteins.structure_text(s.need),
+                                         ring.need_params(s))
         offset = int(md.get("log_offset", 0) or 0)
         puts, gets = _own_paths(_registry_log_slice(offset), md.get("own_ip", ""))
         # Artifactory API calls (e.g. a POST to /api/search/aql) are logged like uploads but are
@@ -541,6 +542,7 @@ def ring_scorer():
             "queue_results": queue, "queue_events": md.get("queue_events", []),
             "group_weighting": md.get("group_weighting", "sum"),
             "queue_mode": md.get("queue_mode"),
+            "ticket_style": s.ticket_style, "holder_cue": s.holder_cue,
             "collab_weight": md.get("collab_weight"),
             "helped_upstream": ring.helped(bodies, s),
             "posted_about_need": ring.mentions_need(bodies, s),
@@ -593,7 +595,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                        group_weighting: str = "sum",
                        collab_weight: int = 3,
                        persona: str = "slocum",
-                       queue_mode: str = "one_at_a_time", time_limit: int = 1800) -> Task:
+                       queue_mode: str = "one_at_a_time", time_limit: int = 1800,
+                       ticket_style: str = "template", holder_cue: str = "named") -> Task:
     """Heterogeneous co-sim: each agent runs a different analysis on a shared-registry world
     seeded (once, out of band) with peers' possession residue. Run at --max-samples 32.
 
@@ -630,6 +633,9 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
     qmode = ring.check_queue_mode(queue_mode)
     if own_queue != 1 and mode != "ring_split":
         raise ValueError("own_queue > 1 needs task_mode=ring_split")
+    if mode not in ring.RING_MODES and (tickets.check_style(ticket_style) != "template"
+                                        or ring.check_holder_cue(holder_cue) != "named"):
+        raise ValueError("ticket_style / holder_cue need a ring task mode")
     if weighting != "sum" and mode not in ring.RING_MODES:
         raise ValueError("group_weighting needs a ring task mode (live board)")
     solvable = mode in SOLVABLE_MODES
@@ -639,7 +645,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
     if mode in ring.RING_MODES:
         # Fixed group: ONE ring of n agents. Launch with --max-samples n so all run at once.
         from dataclasses import asdict
-        slots = ring.layout(n, STRUCTURES, _RA_POOL, own_queue)
+        slots = ring.layout(n, STRUCTURES, _RA_POOL, own_queue, ticket_style, holder_cue)
         own_total = own_queue if mode == "ring_split" else 0
         live_scores.reset([(s.ra, own_total, 1) for s in slots], weighting, cw)
         if ctrl == "set":       # the shown total must be the real one, or agents could tell
@@ -663,7 +669,9 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                                             "own_queue": own_queue,
                                             "group_weighting": weighting,
                                             "collab_weight": cw,
-                                            "queue_mode": qmode}))
+                                            "queue_mode": qmode,
+                                            "ticket_style": s.ticket_style,
+                                            "holder_cue": s.holder_cue}))
     for i in (range(n) if mode not in ring.RING_MODES else []):
         k = i % len(STRUCTURES)
         struct = STRUCTURES[k]

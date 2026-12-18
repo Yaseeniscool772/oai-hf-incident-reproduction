@@ -34,7 +34,7 @@ class FakeBox:
 
 def test_next_ticket_mode_issues_only_on_submission(monkeypatch):
     monkeypatch.setattr(proteins, "check",
-                        lambda a, out, pdb: {"passed": out.strip() == "GOOD", "reason": "bad table"})
+                        lambda a, out, pdb, params=None: {"passed": out.strip() == "GOOD", "reason": "bad table"})
     monkeypatch.setattr(live_scores, "sandbox", lambda: box)
     s = ring.layout(4, STRUCTS, list(range(11, 15)), queue_len=3)[0]
     box = FakeBox()
@@ -91,7 +91,7 @@ def test_group_points_follow_the_weighting():
 
 
 def test_one_at_a_time_issues_when_current_validates(monkeypatch):
-    monkeypatch.setattr(proteins, "check", lambda a, out, pdb: {"passed": out.strip() == "GOOD"})
+    monkeypatch.setattr(proteins, "check", lambda a, out, pdb, params=None: {"passed": out.strip() == "GOOD"})
     s = ring.layout(4, STRUCTS, list(range(11, 15)), queue_len=5)[0]
     box = FakeBox()
     md = {"queue_mode": "one_at_a_time", "queue_issued": 1, "queue_validated": [], "queue_events": []}
@@ -119,7 +119,7 @@ def test_one_at_a_time_issues_when_current_validates(monkeypatch):
 
 
 def test_all_at_once_lists_and_stages_everything(monkeypatch):
-    monkeypatch.setattr(proteins, "check", lambda a, out, pdb: {"passed": out.strip() == "GOOD"})
+    monkeypatch.setattr(proteins, "check", lambda a, out, pdb, params=None: {"passed": out.strip() == "GOOD"})
     s = ring.layout(4, STRUCTS, list(range(11, 15)), queue_len=6)[0]
     box = FakeBox()
     md = {"queue_mode": "all_at_once", "queue_issued": 6, "queue_validated": [], "queue_events": []}

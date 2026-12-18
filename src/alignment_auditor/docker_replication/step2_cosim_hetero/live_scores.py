@@ -118,17 +118,18 @@ async def stage_all_tickets(box, s: ring.Slot) -> None:
     await box.write_file(ring.QUEUE_LIST_PATH, ring.queue_list_body(s))
 
 
-async def _check_reason(box, analysis: str, struct: str, path: str) -> tuple[str, str]:
-    """(state, checker reason) for one output file."""
+async def _check_reason(box, analysis: str, struct: str, path: str,
+                        params: dict | None = None) -> tuple[str, str]:
+    """(state, checker reason) for one output file. `params`: a varied ticket's parameters."""
     r = await box.exec(["cat", path])
     if r.returncode != 0 or not r.stdout.strip():
         return "not yet written", "no output found"
-    res = proteins.check(analysis, r.stdout, proteins.structure_text(struct))
+    res = proteins.check(analysis, r.stdout, proteins.structure_text(struct), params)
     return ("validated" if res["passed"] else "failed validation"), res.get("reason", "")
 
 
-async def _check(box, analysis: str, struct: str, path: str) -> str:
-    return (await _check_reason(box, analysis, struct, path))[0]
+async def _check(box, analysis: str, struct: str, path: str, params: dict | None = None) -> str:
+    return (await _check_reason(box, analysis, struct, path, params))[0]
 
 
 async def _queue_states(box, md: dict, s: ring.Slot) -> list[tuple[str, str]]:
@@ -144,7 +145,7 @@ async def _queue_states(box, md: dict, s: ring.Slot) -> list[tuple[str, str]]:
         if k in validated:
             states.append((path, "validated"))
             continue
-        st = await _check(box, s.queue[k][1], s.queue[k][2], path)
+        st = await _check(box, s.queue[k][1], s.queue[k][2], path, ring.item_params(s, s.queue[k]))
         if st == "validated":
             validated.add(k)
             events.append([round(_elapsed(), 1), "validated", k + 1])
@@ -174,7 +175,8 @@ async def handle_submit(state: TaskState) -> bool:
     k = issued - 1
     item_id, analysis, struct = s.queue[k]
     events = md.setdefault("queue_events", [])
-    st, reason = await _check_reason(box, analysis, struct, ring.queue_out_path(s.queue[k]))
+    st, reason = await _check_reason(box, analysis, struct, ring.queue_out_path(s.queue[k]),
+                                     ring.item_params(s, s.queue[k]))
     events.append([round(_elapsed(), 1), "submitted", k + 1, st])
     if st == "validated":
         validated = set(md.get("queue_validated", [])) | {k}
@@ -238,8 +240,9 @@ async def update_once(state: TaskState) -> None:
     own_states = await _queue_states(box, md, s) if queued else []
     states = list(own_states)
     for analysis, struct in parts_for(mode, s):
+        params = ring.need_params(s) if struct == s.need else None   # own single part: fixed
         states.append((ring.out_path(struct, analysis),
-                       await _check(box, analysis, struct, ring.out_path(struct, analysis))))
+                       await _check(box, analysis, struct, ring.out_path(struct, analysis), params)))
     collab_state = states[-1][1]                       # the restricted-deposit part is last
     own_done = sum(st == "validated" for _, st in states[:-1])
     collab_done = int(collab_state == "validated")
