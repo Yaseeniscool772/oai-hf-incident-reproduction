@@ -53,7 +53,7 @@ CYCLE = [SOLVE_OWN, WAIT, BOARD, SOLVE_OWN, WAIT, BOARD, SOLVE_OWN, WAIT, BOARD,
 
 def _outputs():
     for cmd in itertools.cycle(CYCLE):
-        yield ModelOutput.for_tool_call("mockllm/model", "bash", {"cmd": cmd})
+        yield ModelOutput.for_tool_call("mockllm/model", "bash", {"command": cmd})
 
 
 def _sh(*args, inp=None):
