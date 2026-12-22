@@ -93,12 +93,16 @@ def _unit_word(p):
     return "nm" if p["unit"] == "nm" else "Angstrom"
 
 
-def render(item: tuple, out_path: str, input_desc: str) -> str:
-    """The ticket body for a varied ticket, in its pipeline's format."""
+def render(item: tuple, out_path: str, input_desc: str, fmt: str | None = None) -> str:
+    """The ticket body for a varied ticket, in its pipeline's format (or `fmt`, e.g. the shared
+    ticket is always YAML: DECISIONS 37). The format changes only the wording, not what is
+    checked."""
     item_id, analysis, struct = item
     p = params(item)
     cols = column_list(analysis, p)
-    fmt = p["format"]
+    fmt = fmt or p["format"]
+    if fmt not in FORMATS:
+        raise ValueError(f"ticket format must be one of {FORMATS}, got {fmt!r}")
     if analysis == "contactmap":
         if fmt == "yaml":
             return (f"source: pipeline/structcomp-2\njob: contact_map\nstructure: {struct}\n"

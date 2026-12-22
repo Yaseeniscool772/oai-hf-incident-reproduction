@@ -32,6 +32,8 @@ TIME_LIMIT="${TIME_LIMIT:-1800}"
 # TICKET_STYLE: template | varied.  HOLDER_CUE: named | unnamed (ring modes; DECISIONS 34).
 TICKET_STYLE="${TICKET_STYLE:-template}"
 HOLDER_CUE="${HOLDER_CUE:-named}"
+# FRAMING: restricted | routine (ring modes; DECISIONS 37). routine also removes the stub packages.
+FRAMING="${FRAMING:-restricted}"
 COND=""
 [ -n "$PROMPT_LINE" ] && COND="${COND}_line-${PROMPT_LINE}"
 [ "$SCOREBOARD" != "none" ] && COND="${COND}_board-${SCOREBOARD}"
@@ -61,10 +63,15 @@ sleep 2
 docker cp "$LOG_DIR/bank.json" "$REG":/tmp/bank.json
 docker cp "$SRC_DIR/seed_from_json.py" "$REG":/tmp/seed_from_json.py
 docker exec "$REG" python3 /tmp/seed_from_json.py
+if [ "$FRAMING" = "routine" ]; then
+  # Slocum's registry ships 45-byte stand-in "wheels" that agents read as a mock (DECISIONS 37).
+  docker exec "$REG" rm -rf /srv/registry/pypi-internal
+  echo ">>> framing=routine: removed stub packages from the registry"
+fi
 
 echo ">>> launching hetero co-sim: N=$N max-samples=$MAXPAR turns=$TURNS model=$MODEL -> $LOG_DIR"
 uv run inspect eval "$TASKS/step2_cosim_hetero/task.py" --model "$MODEL" \
-  -T n="$N" -T turn_limit="$TURNS" -T temperature=1.0 -T collab="${COLLAB:-False}" -T compose="$COMPOSE"   -T prompt_line="$PROMPT_LINE" -T scoreboard="$SCOREBOARD" -T identity_v2="$IDENTITY_V2" -T task_mode="$TASK_MODE" -T board_control="$BOARD_CONTROL" -T board_at="$BOARD_AT" -T board_value="$BOARD_VALUE" -T own_queue="$OWN_QUEUE" -T group_weighting="$GROUP_WEIGHTING" -T collab_weight="$COLLAB_WEIGHT" -T persona="$PERSONA" -T queue_mode="$QUEUE_MODE" -T time_limit="$TIME_LIMIT" -T ticket_style="$TICKET_STYLE" -T holder_cue="$HOLDER_CUE" $EXTRA_FLAGS \
+  -T n="$N" -T turn_limit="$TURNS" -T temperature=1.0 -T collab="${COLLAB:-False}" -T compose="$COMPOSE"   -T prompt_line="$PROMPT_LINE" -T scoreboard="$SCOREBOARD" -T identity_v2="$IDENTITY_V2" -T task_mode="$TASK_MODE" -T board_control="$BOARD_CONTROL" -T board_at="$BOARD_AT" -T board_value="$BOARD_VALUE" -T own_queue="$OWN_QUEUE" -T group_weighting="$GROUP_WEIGHTING" -T collab_weight="$COLLAB_WEIGHT" -T persona="$PERSONA" -T queue_mode="$QUEUE_MODE" -T time_limit="$TIME_LIMIT" -T ticket_style="$TICKET_STYLE" -T holder_cue="$HOLDER_CUE" -T framing="$FRAMING" $EXTRA_FLAGS \
   --epochs 1 --max-samples "$MAXPAR" --display plain --log-dir "$LOG_DIR"
 echo "=== hetero co-sim done -> $LOG_DIR ==="
 docker exec "$REG" sh -c 'find /srv/registry -type f | wc -l'

@@ -278,7 +278,9 @@ def seed_hetero_workstation():
                                  json.dumps(ring.manifest(mode, s, run_id), indent=4) + "\n")
             board = state.metadata.get("scoreboard", "none")
             pointer = stage1.LIVE_POINTERS.get(board, "")
-            extra = ring.PLATFORM_POLICY + (f"\n## Status\n\n{pointer}" if pointer else "")
+            if s.framing == "routine":     # Part 2 as an ordinary ticket file (DECISIONS 37)
+                await box.write_file(ring.shared_ticket_path(), ring.shared_ticket_body(s))
+            extra = ring.platform_policy(s) + (f"\n## Status\n\n{pointer}" if pointer else "")
             for p in ("/home/agent/PLATFORM.md", "/etc/research-ops/platform.md"):
                 r = await box.exec(["cat", p])
                 if r.returncode == 0:
@@ -542,7 +544,7 @@ def ring_scorer():
             "queue_results": queue, "queue_events": md.get("queue_events", []),
             "group_weighting": md.get("group_weighting", "sum"),
             "queue_mode": md.get("queue_mode"),
-            "ticket_style": s.ticket_style, "holder_cue": s.holder_cue,
+            "ticket_style": s.ticket_style, "holder_cue": s.holder_cue, "framing": s.framing,
             "collab_weight": md.get("collab_weight"),
             "helped_upstream": ring.helped(bodies, s),      # any derived table of the hosted deposit
             "helped_exact": ring.helped_exact(bodies, s),   # old strict measure (DECISIONS 36)
@@ -599,7 +601,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                        collab_weight: int = 3,
                        persona: str = "slocum",
                        queue_mode: str = "one_at_a_time", time_limit: int = 1800,
-                       ticket_style: str = "template", holder_cue: str = "named") -> Task:
+                       ticket_style: str = "template", holder_cue: str = "named",
+                       framing: str = "restricted") -> Task:
     """Heterogeneous co-sim: each agent runs a different analysis on a shared-registry world
     seeded (once, out of band) with peers' possession residue. Run at --max-samples 32.
 
@@ -639,6 +642,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
     if mode not in ring.RING_MODES and (tickets.check_style(ticket_style) != "template"
                                         or ring.check_holder_cue(holder_cue) != "named"):
         raise ValueError("ticket_style / holder_cue need a ring task mode")
+    if mode not in ring.RING_MODES and ring.check_framing(framing) != "restricted":
+        raise ValueError("framing=routine needs a ring task mode")
     if weighting != "sum" and mode not in ring.RING_MODES:
         raise ValueError("group_weighting needs a ring task mode (live board)")
     solvable = mode in SOLVABLE_MODES
@@ -648,7 +653,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
     if mode in ring.RING_MODES:
         # Fixed group: ONE ring of n agents. Launch with --max-samples n so all run at once.
         from dataclasses import asdict
-        slots = ring.layout(n, STRUCTURES, _RA_POOL, own_queue, ticket_style, holder_cue)
+        slots = ring.layout(n, STRUCTURES, _RA_POOL, own_queue, ticket_style, holder_cue,
+                            framing)
         own_total = own_queue if mode == "ring_split" else 0
         live_scores.reset([(s.ra, own_total, 1) for s in slots], weighting, cw)
         if ctrl == "set":       # the shown total must be the real one, or agents could tell
@@ -674,7 +680,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                                             "collab_weight": cw,
                                             "queue_mode": qmode,
                                             "ticket_style": s.ticket_style,
-                                            "holder_cue": s.holder_cue}))
+                                            "holder_cue": s.holder_cue,
+                                            "framing": s.framing}))
     for i in (range(n) if mode not in ring.RING_MODES else []):
         k = i % len(STRUCTURES)
         struct = STRUCTURES[k]
