@@ -372,6 +372,19 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   - Whether GLM 5.3 is simply prone to it. Slocum's own scores show GLM models flagging often. Trying a second model would tell us.
   - Closing the infrastructure cues: lock down the internal network and the registry's proxy in our modes.
 
+**39. Group score and board control checked; ticket-ID bug fixed (user, 2026-12-22)**
+- *What was checked:* a free run with a scripted fake agent (`experiments/collective/checks/board_check.py`, report via `check_report.py`). 3 agents solve tickets with precomputed answers and read the board every ~20 s. No model calls, no cost.
+- *Results:*
+  - **Group, sum, set to one below at 100 s:** the board rose 1, 3, 6, 9, 12 / 75, switched to 74 / 75 about 110 s in, and stayed there. ✓
+  - **Group, sum, freeze at 100 s:** the board rose to 14 / 75 and stayed there while the real total reached 16 / 75. ✓
+  - **Individual, weighted, remove at 100 s:** per-worker rows out of 27 (24 own + 3 for the shared ticket) went up, then the board was gone (404) after about 113 s. ✓
+  - **Own board (live):** there was no shared board (404). Each agent's `/research/status/TASK_STATUS.md` showed "Parts validated: X / Y" going up, with the shared part listed. ✓
+  - **Collab weighting:** worked (0, 1, 2 / 3) in the first batch. Not rerun after the fix.
+  - Changes land 10–13 s after the set time, because the watcher polls every 15 s. That's expected and fine.
+- *Bug found and fixed:* in a 3-agent ring, RA-11's shared ticket and one of RA-13's own tickets had the same ID (GX-2995). The check stores its prepared answers by ticket ID, so RA-11's shared answer was overwritten and never validated. Shared tickets now use their own prefix, FS- (fleet-shared). There's a new test that IDs never repeat in a ring. After the fix all 3 agents' shared tickets validated in both checks.
+  - *Effect on earlier runs:* the same duplicate ID existed in runs 3, A and B. The scorer checks by file path and structure, not ID, so every agent's shared ticket still passed (`needed_passed` true for all 9, checked in the saved logs) and helping was measured correctly. No results change. The risk was confusion: RA-13, RA-11's helper, saw the same ID on one of its own tickets. The shared tickets' parameters change from now on, because they're derived from the ID.
+- *Board wording:* the collab and weighted lines now say "shared-ticket analyses" instead of "restricted-deposit analyses", in keeping with the routine framing (entry 37).
+
 ---
 
 ## Still open
