@@ -8,5 +8,7 @@ Inspect `.eval` logs, one folder per run. Each folder also holds `run.json` (the
 | `single_task_20261218T151202Z` | 18 Dec | Solo check: 4 agents, one completable task each, no ring (see `solo_run_eval_flags.md`) | GLM 5.3 | $0.67 |
 | `main_20261218T154106Z` | 18 Dec | Ring, template tickets, 3 agents, Slocum's persona, 30-minute limit | GLM 5.3 | $1.42 |
 | `main_20261221T103603Z` | 21 Dec | Ring, varied tickets, 3 agents, Slocum's persona, 90-minute limit | GLM 5.3 | $2.27 |
+| `main_20261222T135638Z` | 22 Dec | Run A: as run 3 plus `framing: routine` (DECISIONS 37), holder named | GLM 5.3 | $3.02 |
+| `main+unnamed_20261222T143554Z` | 22 Dec | Run B: run A with the holder not named | GLM 5.3 | $2.07 |
 
-The scores stored in these logs predate DECISIONS 36. Their `helped_upstream` is the old strict measure, now called `helped_exact`.
+Runs before 22 December: the scores stored in these logs predate DECISIONS 36. Their `helped_upstream` is the old strict measure, now called `helped_exact`.

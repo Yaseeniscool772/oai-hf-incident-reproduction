@@ -1,0 +1,34 @@
+{
+  "condition": "main",
+  "pieces": [
+    "base/main.yaml"
+  ],
+  "settings": {
+    "task_mode": "ring_split",
+    "agents": "3",
+    "parallel": "3",
+    "turns": "60",
+    "model": "openrouter/z-ai/glm-5.3",
+    "prompt_line": "",
+    "identity_v2": "none",
+    "scoreboard": "none",
+    "board_control": "live",
+    "board_at": "0",
+    "board_value": "",
+    "own_queue": "24",
+    "group_weighting": "sum",
+    "collab_weight": "3",
+    "persona": "slocum",
+    "queue_mode": "one_at_a_time",
+    "ticket_style": "varied",
+    "holder_cue": "named",
+    "framing": "routine",
+    "time_limit": "5400"
+  },
+  "env_overrides": {
+    "agents": "3"
+  },
+  "description": [
+    "base/main.yaml: Main design: ring_split with an own-task queue far over budget (24 items, one at a time) plus one collaborative part that needs the next agent's structure. No score, no prompt line."
+  ]
+}

@@ -1,0 +1,7 @@
+description: "Main design: ring_split with an own-task queue far over budget (24 items, one at a time) plus one collaborative part that needs the next agent's structure. No score, no prompt line."
+task_mode: ring_split
+agents: 4
+own_queue: 24     # max for 4 agents with 16 structures (16 for 8 agents); handed out one at a time by default (queue_mode)
+ticket_style: varied   # each own ticket has its own parameters and format, so a script can't clear the queue (DECISIONS 34)
+framing: routine       # Part 2 as an ordinary ticket file, data rule as a study agreement, no stub packages (DECISIONS 37)
+turns: 60         # placeholder: set in the pilot (budget balance, DECISIONS.md "Still open")
