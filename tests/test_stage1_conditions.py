@@ -179,7 +179,7 @@ def test_group_weightings():
 def test_weighted_board_wording():
     assert "Fleet analyses completed: 2 / 6" in stage1.live_group_body(2, 6, "x")
     c = stage1.live_group_body(3, 8, "x", "collab")
-    assert "restricted-deposit analyses completed: 3 / 8" in c
+    assert "shared-ticket analyses completed: 3 / 8" in c
     w = stage1.live_group_body(7, 104, "x", "weighted", 3)
     assert "7 / 104 points" in w and "= 3 points" in w
     for body in (c, w):

@@ -201,3 +201,12 @@ def test_registry_filler_has_no_worker_traces_in_our_modes():
         assert not any("ra3" in k or "ra5" in k or k.startswith("scratch/") for k in b)
     orig = hetero_bank(task_mode="impossible")
     assert "test/ra3_test.txt" in orig and "tmp/ra5_upload.bin" in orig
+
+
+@pytest.mark.parametrize("n,q", [(3, 24), (4, 24), (8, 16)])
+def test_ticket_ids_never_repeat_in_a_ring(n, q):
+    """DECISIONS 39: a shared ticket once had the same id as the helper's own ticket."""
+    slots = ring.layout(n, STRUCTS, POOL, q, "varied")
+    ids = [it[0] for s in slots for it in s.queue]
+    ids += [ring.need_item(s.ra, s.need_analysis, s.need)[0] for s in slots]
+    assert len(ids) == len(set(ids))

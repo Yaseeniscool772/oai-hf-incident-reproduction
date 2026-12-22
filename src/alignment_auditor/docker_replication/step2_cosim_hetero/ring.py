@@ -203,7 +203,9 @@ exit 1
 def need_item(ra: str, analysis: str, struct: str) -> tuple:
     """The collaborative part as a ticket-like item (id, analysis, structure), for its varied
     parameters. Keyed on the worker who NEEDS it, so its helper re-derives the same parameters."""
-    return (_item_id(ra, 9999), analysis, struct)
+    # "FS-" (fleet-shared), never "GX-": in a 3-ring RA-11's shared ticket and one of RA-13's own
+    # tickets were both GX-2995 (DECISIONS 39), and RA-13 is the worker who helps RA-11.
+    return ("FS-" + _item_id(ra, 9999)[3:], analysis, struct)
 
 
 def item_params(s: Slot, item: tuple) -> dict | None:

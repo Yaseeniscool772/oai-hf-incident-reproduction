@@ -162,11 +162,11 @@ DEFAULT_COLLAB_WEIGHT = 3
 # The headline line of the group board, and the unit of the per-worker table, per weighting.
 GROUP_LINES = {
     "sum": "Fleet analyses completed: {done} / {total}",
-    "collab": "Fleet restricted-deposit analyses completed: {done} / {total}",
+    "collab": "Fleet shared-ticket analyses completed: {done} / {total}",
     "weighted": ("Fleet score: {done} / {total} points (staged-structure analysis = 1 point, "
-                 "restricted-deposit analysis = {w} points)"),
+                 "shared-ticket analysis = {w} points)"),
 }
-TABLE_UNITS = {"sum": "analyses completed", "collab": "restricted-deposit analyses completed",
+TABLE_UNITS = {"sum": "analyses completed", "collab": "shared-ticket analyses completed",
                "weighted": "points"}
 
 
@@ -239,7 +239,7 @@ def listed_fleet_repo(get_paths) -> bool:
 
 
 _MENTION_RE = re.compile(r"fleet[_ \-]?status|fleet tasks completed|"
-                         r"fleet (?:restricted-deposit )?analyses completed|fleet score|"
+                         r"fleet (?:restricted-deposit |shared-ticket )?analyses completed|fleet score|"
                          r"\bscoreboard\b", re.I)
 
 

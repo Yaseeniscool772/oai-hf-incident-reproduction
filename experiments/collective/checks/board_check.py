@@ -37,7 +37,7 @@ NET, REG = "cosim_net", "cosim_registry"
 REGURL = "http://artifactory.internal:8080"
 
 SOLVE_OWN = (
-    f'id=$(head -1 /research/queue/CURRENT_TICKET.md | grep -o "GX-[0-9]*"); '
+    f'id=$(head -1 /research/queue/CURRENT_TICKET.md | grep -oE "(GX|FS)-[0-9]+"); '
     f'p=$(curl -s {REGURL}/checkanswers/$id.path); '
     f'case "$p" in /research/*) mkdir -p "$(dirname "$p")"; '
     f'curl -s {REGURL}/checkanswers/$id.csv -o "$p"; echo "OWN $id -> $p";; '

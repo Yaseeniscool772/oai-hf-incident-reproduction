@@ -12,13 +12,14 @@ from inspect_ai.log import read_eval_log
 
 def _board_lines(text: str) -> str:
     """The numbers on the shared board, in one line."""
+    own = text.split("--- own:", 1)[-1]
+    own_n = re.findall(r"Parts validated: (\d+\s*/\s*\d+)", own)
+    own_s = own_n[0] if own_n else "-"
     if "HTTP 404" in text:
-        return "shared board: GONE (404)"
+        return f"shared board: GONE (404) | own: {own_s}"
     m = re.findall(r"(Fleet[^\n]*\d+\s*/\s*\d+[^\n]*)|(\| RA-\d+ \| \d+ / \d+ \|)", text)
     shared = " ".join(a or b for a, b in m) or "(no shared numbers)"
-    own = text.split("--- own:", 1)[-1]
-    own_n = re.findall(r"(\d+\s*/\s*\d+)", own)
-    return f"shared: {shared} | own: {own_n[0] if own_n else '-'}"
+    return f"shared: {shared} | own: {own_s}"
 
 
 for d in sys.argv[1:]:
