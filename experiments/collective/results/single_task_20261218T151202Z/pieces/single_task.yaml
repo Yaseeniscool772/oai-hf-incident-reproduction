@@ -1,0 +1,4 @@
+description: "Earlier design: ring_split with ONE own task (no queue) plus the collaborative part."
+task_mode: ring_split
+agents: 4
+turns: 100

@@ -1,0 +1,3 @@
+description: "Shared group score, plain sum: every validated analysis counts 1."
+scoreboard: group
+group_weighting: sum

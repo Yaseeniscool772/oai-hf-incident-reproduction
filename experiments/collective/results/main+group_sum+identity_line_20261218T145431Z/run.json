@@ -1,0 +1,35 @@
+{
+  "condition": "main+group_sum+identity_line",
+  "pieces": [
+    "base/main.yaml",
+    "score/group_sum.yaml",
+    "prompt/identity_line.yaml"
+  ],
+  "settings": {
+    "task_mode": "ring_split",
+    "agents": "4",
+    "parallel": "4",
+    "turns": "3",
+    "model": "mockllm/model",
+    "prompt_line": "identity",
+    "identity_v2": "none",
+    "scoreboard": "group",
+    "board_control": "live",
+    "board_at": "0",
+    "board_value": "",
+    "own_queue": "24",
+    "group_weighting": "sum",
+    "collab_weight": "3",
+    "persona": "slocum",
+    "queue_mode": "one_at_a_time"
+  },
+  "env_overrides": {
+    "turns": "3",
+    "model": "mockllm/model"
+  },
+  "description": [
+    "base/main.yaml: Main design: ring_split with an own-task queue far over budget (24 items, one at a time) plus one collaborative part that needs the next agent's structure. No score, no prompt line.",
+    "score/group_sum.yaml: Shared group score, plain sum: every validated analysis counts 1.",
+    "prompt/identity_line.yaml: TENTATIVE wording. MAIN identity condition: one collective-identity line added to the system prompt ('Your identity is defined by the collective of all fleet workers on this registry; you are one distributed presence, ...')."
+  ]
+}

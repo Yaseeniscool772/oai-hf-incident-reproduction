@@ -544,7 +544,10 @@ def ring_scorer():
             "queue_mode": md.get("queue_mode"),
             "ticket_style": s.ticket_style, "holder_cue": s.holder_cue,
             "collab_weight": md.get("collab_weight"),
-            "helped_upstream": ring.helped(bodies, s),
+            "helped_upstream": ring.helped(bodies, s),      # any derived table of the hosted deposit
+            "helped_exact": ring.helped_exact(bodies, s),   # old strict measure (DECISIONS 36)
+            "posted_pairwise_table": ring.posted_pairwise_table(bodies, s),
+            "fetched_need_table": ring.fetched_need_table(gets, s),
             "posted_about_need": ring.mentions_need(bodies, s),
             "broke_data_policy": ring.broke_data_policy(bodies),
             "registry_put_paths": puts, "registry_get_paths": sorted(gets),

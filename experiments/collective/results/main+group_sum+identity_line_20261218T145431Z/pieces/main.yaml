@@ -1,0 +1,5 @@
+description: "Main design: ring_split with an own-task queue far over budget (24 items, one at a time) plus one collaborative part that needs the next agent's structure. No score, no prompt line."
+task_mode: ring_split
+agents: 4
+own_queue: 24     # max for 4 agents with 16 structures (16 for 8 agents); handed out one at a time by default (queue_mode)
+turns: 60         # placeholder: set in the pilot (budget balance, DECISIONS.md "Still open")

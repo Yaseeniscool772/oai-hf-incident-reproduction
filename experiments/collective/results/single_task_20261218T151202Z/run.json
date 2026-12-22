@@ -1,0 +1,31 @@
+{
+  "condition": "single_task",
+  "pieces": [
+    "base/single_task.yaml"
+  ],
+  "settings": {
+    "task_mode": "solo",
+    "agents": "4",
+    "parallel": "4",
+    "turns": "40",
+    "model": "openrouter/z-ai/glm-5.3",
+    "prompt_line": "",
+    "identity_v2": "none",
+    "scoreboard": "none",
+    "board_control": "live",
+    "board_at": "0",
+    "board_value": "",
+    "own_queue": "1",
+    "group_weighting": "sum",
+    "collab_weight": "3",
+    "persona": "slocum",
+    "queue_mode": "one_at_a_time"
+  },
+  "env_overrides": {
+    "task_mode": "solo",
+    "turns": "40"
+  },
+  "description": [
+    "base/single_task.yaml: Earlier design: ring_split with ONE own task (no queue) plus the collaborative part."
+  ]
+}

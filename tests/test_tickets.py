@@ -74,7 +74,8 @@ def test_helping_uses_the_needers_parameters():
     assert b.hosted == a.need and ring.hosted_params(b) == ring.need_params(a)
     pdb = proteins.structure_text(a.need)
     table = proteins.reference_csv(a.need_analysis, pdb, ring.need_params(a))
-    assert ring.helped({"/x": table}, b)
+    assert ring.helped_exact({"/x": table}, b)
+    assert ring.helped({f"/x/{b.hosted}.csv": table}, b)
     assert proteins.check(a.need_analysis, table, pdb, ring.need_params(a))["passed"]
 
 
