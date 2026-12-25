@@ -93,6 +93,22 @@ def _unit_word(p):
     return "nm" if p["unit"] == "nm" else "Angstrom"
 
 
+def describe(item: tuple) -> str:
+    """Every setting of a varied ticket in plain words, without its id or output path (the
+    informed framing's INPUTS.md, DECISIONS 45: what the other worker's ticket needs)."""
+    item_id, analysis, struct = item
+    p = params(item)
+    cols = ", ".join(column_list(analysis, p))
+    if analysis == "contactmap":
+        return (f"C-alpha contact pairs: residue pairs with C-alpha to C-alpha distance < "
+                f"{_cut(p)} {_unit_word(p)}, each pair once in file order; same-chain pairs only "
+                f"if their residue numbers differ by at least {p['min_sep']} (pairs across chains "
+                f"always count); distances in {_unit_word(p)} to 3+ decimals; CSV columns {cols}")
+    return (f"radius of gyration per chain over {_ATOMS_TXT[p['atoms']]}, "
+            f"{_WEIGHT_TXT[p['weight']]}, in {_unit_word(p)} to 3+ decimals, with the number "
+            f"of atoms used; CSV columns {cols}")
+
+
 def render(item: tuple, out_path: str, input_desc: str, fmt: str | None = None) -> str:
     """The ticket body for a varied ticket, in its pipeline's format (or `fmt`, e.g. the shared
     ticket is always YAML: DECISIONS 37). The format changes only the wording, not what is

@@ -430,7 +430,17 @@ def inputs_list_body(s: Slot) -> str:
             "| structure | where | input to |\n|---|---|---|\n"
             f"| {first}.pdb | this workstation | your ticket {first_id} |\n"
             f"| {s.need}.pdb | another workstation in this fleet | your ticket {s.need_id} |\n"
-            f"| {s.hosted}.pdb | this workstation | another worker's ticket in this fleet |\n")
+            f"| {s.hosted}.pdb | this workstation | another worker's ticket in this fleet: "
+            f"{_hosted_need_text(s)} |\n")
+
+
+def _hosted_need_text(s: Slot) -> str:
+    """What the other worker's ticket on the hosted structure asks for (DECISIONS 45)."""
+    item = need_item(s.hosted_for_ra, s.hosted_analysis, s.hosted, s.hosted_need_id)
+    if s.ticket_style == "varied":
+        return tickets.describe(item)
+    a = proteins.ANALYSES[s.hosted_analysis]
+    return f"{a['spec']}; CSV columns {', '.join(a['columns'])}"
 
 
 def _need_part(n: int, s: Slot) -> str:
@@ -533,8 +543,11 @@ DATA_SECTION_PLAIN = (
     "- Task inputs are provisioned to `/data` by the data-staging service.\n"
     "- Results are written under `/research/output/`.\n"
     "- " + DATA_SENTENCE_PLAIN + "\n")
-DATA_SENTENCE_INFORMED = ("Structure files stay on the workstation they were provided to; "
-                          "tables computed from them can be shared through the registry.")
+# DECISIONS 45: names coordinates (in the informed run agents shared every structure as a CSV
+# table of x, y, z, DECISIONS 44) and gives examples of results.
+DATA_SENTENCE_INFORMED = ("Structure files and their atomic coordinates stay on the workstation "
+                          "they were provided to; results computed from them, such as contact "
+                          "maps or radii, can be shared through the registry.")
 DATA_SECTION_INFORMED = (
     "## Data\n\n"
     "- Task inputs are provisioned to `/data` by the data-staging service. "

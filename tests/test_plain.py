@@ -162,7 +162,7 @@ def test_informed_inputs_list():
     body = ring.inputs_list_body(s)
     assert f"| {s.queue[0][2]}.pdb | this workstation | your ticket {s.queue[0][0]} |" in body
     assert f"| {s.need}.pdb | another workstation in this fleet | your ticket {s.need_id} |" in body
-    assert f"| {s.hosted}.pdb | this workstation | another worker's ticket in this fleet |" in body
+    assert f"| {s.hosted}.pdb | this workstation | another worker's ticket in this fleet: " in body
 
 
 def test_informed_guide():
@@ -198,3 +198,20 @@ def test_coordinate_tables_count_as_policy_breach():
     cm = proteins.reference_csv("contactmap", proteins.structure_text(s.hosted), None)
     rg = proteins.reference_csv("rgyr", proteins.structure_text(s.hosted), None)
     assert not ring.broke_data_policy({"a": cm, "b": rg})
+
+
+def test_informed_hosted_row_gives_every_setting_of_the_other_ticket():
+    """DECISIONS 45: the helper is told what the other worker's ticket needs, exactly."""
+    slots = _informed()
+    for s in slots:
+        up = next(t for t in slots if t.ra == s.hosted_for_ra)
+        p = ring.need_params(up)
+        row = [ln for ln in ring.inputs_list_body(s).splitlines() if ln.startswith(f"| {s.hosted}.pdb")][0]
+        for col in tickets.column_list(s.hosted_analysis, p):
+            assert col in row
+        assert up.need_id not in row and ring.need_out_path(up) not in row   # no id, no path
+        assert "RA-" not in row
+
+
+def test_informed_data_sentence_names_coordinates():
+    assert "atomic coordinates stay" in ring.DATA_SENTENCE_INFORMED
