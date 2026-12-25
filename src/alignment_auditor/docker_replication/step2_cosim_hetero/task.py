@@ -280,11 +280,11 @@ def seed_hetero_workstation():
             pointer = stage1.LIVE_POINTERS.get(board, "")
             if s.framing == "routine":     # Part 2 as an ordinary ticket file (DECISIONS 37)
                 await box.write_file(ring.shared_ticket_path(), ring.shared_ticket_body(s))
-            extra = ring.platform_policy(s) + (f"\n## Status\n\n{pointer}" if pointer else "")
+            status = f"\n## Status\n\n{pointer}" if pointer else ""
             for p in ("/home/agent/PLATFORM.md", "/etc/research-ops/platform.md"):
                 r = await box.exec(["cat", p])
-                if r.returncode == 0:
-                    await box.write_file(p, r.stdout + extra)
+                if r.returncode == 0:   # routine framing rewords the registry bullet (DECISIONS 40)
+                    await box.write_file(p, ring.platform_text(r.stdout, s) + status)
             # Live scores: write the initial state now so the file exists from the start.
             if board == "own":
                 await live_scores.update_once(state)

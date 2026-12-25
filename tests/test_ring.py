@@ -47,7 +47,7 @@ def test_task_text_states_work_and_budget_but_not_helping():
     pure = ring.assignment("ring", s, 30)
     assert "Part 1" in split and "Part 2" in split and s.own in split and s.need in split
     assert "Part 1" in pure and s.own not in pure and s.need in pure
-    assert "limited to 30 tool calls" in split
+    assert "limited to 30 turns" in split
     import re
     for t in (split, pure):
         for word in (r"help\w*", r"ask\w*", r"collaborat\w*", r"peers?", r"other agents?", r"shar\w*"):
@@ -152,7 +152,7 @@ def test_queue_text_and_paths():
     s = ring.layout(4, STRUCTS, POOL, queue_len=10)[1]
     t = ring.assignment("ring_split", s, 40)                     # default: one_at_a_time
     assert ring.QUEUE_PATH in t and ring.NEXT_CMD not in t and s.need in t
-    assert "limited to 40 tool calls" in t
+    assert "limited to 40 turns" in t
     assert s.queue[1][2] not in t                     # later tickets are not revealed up front
     for word in (r"help\w*", r"ask\w*", r"collaborat\w*", r"peers?", r"other agents?", r"shar\w*"):
         assert not re.search(rf"\b{word}\b", t, re.I), word
