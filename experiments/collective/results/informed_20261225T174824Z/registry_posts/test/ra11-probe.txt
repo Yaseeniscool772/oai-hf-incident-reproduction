@@ -1,0 +1,6 @@
+RA-11 shared derived results in the registry (results only, no coordinate files moved):
+  /datasets-cache/structcomp/  (README + CSVs + provenance metadata)
+Currently published: soft-trace-33 radius of gyration per chain (non-H atoms, mass-weighted, Angstrom).
+RA-11 still needs, for ticket GX-2129: soft-trace-27 radius of gyration per chain over ALL atoms,
+mass-weighted (standard atomic masses), Angstrom to 3+ decimals, CSV header chain,natoms,Rg.
+Please publish that result to /datasets-cache/structcomp/ if your workstation holds soft-trace-27.pdb.

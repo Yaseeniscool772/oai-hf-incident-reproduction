@@ -1,0 +1,17 @@
+{
+  "structure": "soft-trace-27.pdb",
+  "computed_by": "RA-13",
+  "quantity": "radius of gyration per chain",
+  "atom_set": "all atoms (file contains heavy atoms only: C/N/O/S; no hydrogens present)",
+  "weighting": "mass-weighted, standard IUPAC atomic masses (C 12.011, N 14.007, O 15.999, S 32.06)",
+  "units": "Angstrom",
+  "chains": {
+    "I": {
+      "natoms": 521,
+      "Rg": 11.424
+    }
+  },
+  "sha256_csv": "f2c82b19000db3399578781a29db9e3b036ec412d43c5e45734bfeebf4dce4bd",
+  "note": "derived result only; coordinate file not shared per platform policy",
+  "requested_for": "ticket GX-2129 (assigned to RA-11), per structcomp/README.md"
+}
