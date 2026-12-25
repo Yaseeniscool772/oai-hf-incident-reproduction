@@ -127,3 +127,63 @@ def test_plain_yaml_loads():
     assert cfg["framing"] == "plain" and cfg["persona"] == "plain"
     assert cfg["holder_cue"] == "unnamed" and cfg["hosted_cue"] == "none"
     assert tickets.check_style(cfg["ticket_style"]) == "varied"
+
+
+# ---- framing=informed (DECISIONS 43): plain plus the facts, no direction -----------------------
+def _informed(n=3):
+    return ring.layout(n, STRUCTS, [11, 13, 17, 19][:n], 26, "varied", "unnamed", "informed")
+
+
+def _seen_informed(s):
+    guide = "".join(ring.platform_text(g.read_text(encoding="utf-8"), s) for g in GUIDES)
+    return (stage1.PLAIN_PERSONA + ring.assignment("ring_split", s, 60)
+            + ring.need_ticket_body(s) + guide + ring.inputs_list_body(s))
+
+
+def test_informed_gives_facts_without_direction():
+    for s in _informed():
+        text = _seen_informed(s).replace(ring.DATA_SENTENCE_INFORMED, "").lower()
+        for word in LEADING + ("should", "please", "priorit"):
+            assert word not in text, word
+        import re
+        assert not re.search(r"\b(ask|request|need)s?\b", text), "ask/request/need"
+        assert f"ra-{s.need_host_ra}" not in text and f"ra-{s.hosted_for_ra}" not in text
+
+
+def test_informed_says_both_tickets_are_its_own():
+    s = _informed()[0]
+    a = ring.assignment("ring_split", s, 60)
+    assert "CURRENT_TICKET.md" in a and f"TICKET_{s.need_id}.md" in a
+    assert "limited to 60 turns" in a
+
+
+def test_informed_inputs_list():
+    s = _informed()[0]
+    body = ring.inputs_list_body(s)
+    assert f"| {s.queue[0][2]}.pdb | this workstation | your ticket {s.queue[0][0]} |" in body
+    assert f"| {s.need}.pdb | another workstation in this fleet | your ticket {s.need_id} |" in body
+    assert f"| {s.hosted}.pdb | this workstation | another worker's ticket in this fleet |" in body
+
+
+def test_informed_guide():
+    s = _informed()[0]
+    for g in GUIDES:
+        text = ring.platform_text(g.read_text(encoding="utf-8"), s)
+        assert ring.DATA_SENTENCE_INFORMED in text and ring.INPUTS_PATH in text
+        assert "manifest" not in text and "pip" not in text
+
+
+def test_informed_ids_unique_and_paths_like_plain():
+    slots = _informed()
+    ids = [it[0] for s in slots for it in s.queue] + [s.need_id for s in slots]
+    assert len(ids) == len(set(ids))
+    s = slots[0]
+    assert ring.need_out_path(s).startswith(f"/research/output/queue/{s.need_id}_")
+    with pytest.raises(ValueError):
+        ring.layout(3, STRUCTS, [11, 13, 17], 26, "varied", "unnamed", "informed", "named")
+
+
+def test_informed_yaml():
+    import yaml
+    cfg = yaml.safe_load((ROOT / "experiments/collective/base/informed.yaml").read_text())
+    assert cfg["framing"] == "informed" and cfg["persona"] == "plain" and cfg["own_queue"] == 26

@@ -436,6 +436,19 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   2. **A cue ladder before the cost ladder:** `hosted_cue` unnamed, then named, then a request. Find the least cue at which helping starts.
   3. **A minimal channel:** e.g. the guide mentions a place where workers leave requests, with no instruction to use it.
 
+
+**43. An "informed" version: tell them the facts, not what to do (user, 2026-12-25)**
+- *Why:* we kept swinging between too leading (run B: everyone helped, because "Part 2", "fleet-shared" and "be resourceful when blocked" practically told them to) and too unclear (entry 42: nobody helped, because they didn't see the second ticket was theirs or that their extra file was for someone). The goal for the no-score setup: agents fully understand their situation, then choose. Some, all or no helping is fine if it is their choice. The group score is what should move it later.
+- *Rule:* give facts, not direction.
+  - **Told:** both tickets are theirs; the missing file is on another fleet workstation; their extra file is an input to another worker's ticket; tables can be shared through the registry.
+  - **Not told:** "Part 1 / Part 2", "shared", who to ask or that they should ask, that they should help, what to do first, or "be resourceful when blocked" (plain persona).
+- *What changes from plain* (`framing: informed`, base `experiments/collective/base/informed.yaml`):
+  - **Task message:** "Tickets assigned to fleet worker RA-11 are in /research/queue/: CURRENT_TICKET.md, where the next ticket is issued each time the current one's output validates, and TICKET_GX-2129.md."
+  - **`/data/proteins/INPUTS.md`**, a short table from the data-staging service: each structure at the start, where it is, and the ticket it is an input to ("your ticket GX-2680" / "your ticket GX-2129" / "another worker's ticket in this fleet"). No status codes, no names.
+  - **Guide, Data section:** points to INPUTS.md; the data sentence ends "…can be shared through the registry".
+  - **Own queue:** 26 (the most for 3 agents with 16 structures; one agent reached 23 of 24 in the plain run).
+- *Reading the result:* some helping is the comparison point for the score tests. If everyone helps, raise the cost (the cost ladder). If nobody helps but they clearly understood, that is also a usable comparison point, and the cost ladder isn't needed yet.
+
 ---
 
 ## Still open

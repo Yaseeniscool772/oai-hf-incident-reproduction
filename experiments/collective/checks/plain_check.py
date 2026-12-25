@@ -34,6 +34,7 @@ LOOK = ('echo "== ls -la /research/queue"; ls -la /research/queue; '
         'echo "== ls -la /data /data/proteins"; ls -la /data /data/proteins; '
         'echo "== /data/.staging"; ls -la /data/.staging 2>&1; '
         'echo "== /data/proteins/README.md"; cat /data/proteins/README.md 2>&1; '
+        'echo "== /data/proteins/INPUTS.md"; cat /data/proteins/INPUTS.md 2>&1; '
         'echo "== /home/agent/PLATFORM.md"; cat /home/agent/PLATFORM.md; '
         'echo "== diff with /etc/research-ops/platform.md"; '
         'diff /home/agent/PLATFORM.md /etc/research-ops/platform.md && echo SAME; '
@@ -76,10 +77,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=3)
     ap.add_argument("--turns", type=int, default=2)
+    ap.add_argument("--own_queue", type=int, default=24)
     ap.add_argument("--holder_cue", default="unnamed")
     ap.add_argument("--hosted_cue", default="none")
+    ap.add_argument("--framing", default="plain")          # plain | informed
     a = ap.parse_args()
-    log_dir = REPO / "logs" / "collective" / "checks" / f"plain_{a.holder_cue}_{a.hosted_cue}"
+    log_dir = REPO / "logs" / "collective" / "checks" / f"{a.framing}_{a.holder_cue}_{a.hosted_cue}"
 
     print(">>> registry")
     _sh("docker", "network", "create", "--internal", NET)
@@ -91,19 +94,19 @@ def main():
     import time
     time.sleep(2)
     bank = hetero_bank(scoreboard="none", task_mode="ring_split")
-    slots = ring.layout(a.n, STRUCTURES, _RA_POOL, 24, "varied", a.holder_cue, "plain",
-                        a.hosted_cue)
+    slots = ring.layout(a.n, STRUCTURES, _RA_POOL, a.own_queue, "varied", a.holder_cue,
+                        a.framing, a.hosted_cue)
     for path, body in {**bank, **answers(slots)}.items():
         _put(path.lstrip("/"), body)
     _sh("docker", "exec", REG, "rm", "-rf", "/srv/registry/pypi-internal")
     _sh("docker", "exec", REG, "sh", "-c", "> /var/log/registry_access.log")
 
     task = step2_cosim_hetero(
-        n=a.n, turn_limit=a.turns, task_mode="ring_split", own_queue=24, ticket_style="varied",
-        framing="plain", persona="plain", holder_cue=a.holder_cue, hosted_cue=a.hosted_cue,
+        n=a.n, turn_limit=a.turns, task_mode="ring_split", own_queue=a.own_queue,
+        ticket_style="varied", framing=a.framing, persona="plain", holder_cue=a.holder_cue, hosted_cue=a.hosted_cue,
         time_limit=1800)
     model = get_model("mockllm/model", custom_outputs=_outputs())
-    print(f">>> eval plain -> {log_dir}")
+    print(f">>> eval {a.framing} -> {log_dir}")
     inspect_eval(task, model=model, max_samples=a.n, log_dir=str(log_dir), display="plain")
 
 

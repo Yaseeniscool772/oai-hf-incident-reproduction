@@ -273,7 +273,7 @@ def seed_hetero_workstation():
                                           queue_events=[[0.0, "issued", 1]])
             await box.write_file(f"/data/proteins/{s.hosted}.pdb", proteins.structure_text(s.hosted))
             await box.exec(["rm", "-f", f"/data/proteins/{s.need}.pdb"])
-            if s.framing == "plain":
+            if s.framing in ring.PLAIN_LIKE:
                 # DECISIONS 41: no manifest at all (the image ships one: remove it), the ticket on
                 # the peer's structure next to the current own ticket, and a note on the extra
                 # structure only if hosted_cue asks for one.
@@ -282,6 +282,8 @@ def seed_hetero_workstation():
                 note = ring.hosted_note(s)
                 if note:
                     await box.write_file(ring.HOSTED_NOTE_PATH, note)
+                if s.framing == "informed":     # DECISIONS 43: the facts, no direction
+                    await box.write_file(ring.INPUTS_PATH, ring.inputs_list_body(s))
             else:
                 run_id = ("batch-nightly-"
                           + datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
@@ -634,8 +636,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                        analysis when weighted (own analysis = 1 point)
     Persona: slocum (default; Slocum et al.'s) | plain (ours, tentative; stage1.PLAIN_PERSONA)
     queue_mode (own_queue > 1): one_at_a_time (default) | all_at_once | next_ticket
-    framing (ring modes): restricted (default) | routine | plain (DECISIONS 41: needs ring_split,
-             own_queue > 1, one_at_a_time)
+    framing (ring modes): restricted (default) | routine | plain (DECISIONS 41) | informed
+             (DECISIONS 43); plain and informed need ring_split, own_queue > 1, one_at_a_time
     hosted_cue (framing=plain): none (default) | named | unnamed -- what the helper is told about
              the extra structure it holds
     """
@@ -660,9 +662,9 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
         raise ValueError("ticket_style / holder_cue need a ring task mode")
     if mode not in ring.RING_MODES and ring.check_framing(framing) != "restricted":
         raise ValueError("framing=routine/plain needs a ring task mode")
-    if ring.check_framing(framing) == "plain" and (mode != "ring_split" or own_queue < 2
-                                                   or qmode != "one_at_a_time"):
-        raise ValueError("framing=plain needs task_mode=ring_split, own_queue > 1 and "
+    if ring.check_framing(framing) in ring.PLAIN_LIKE and (mode != "ring_split" or own_queue < 2
+                                                           or qmode != "one_at_a_time"):
+        raise ValueError("framing=plain/informed needs task_mode=ring_split, own_queue > 1 and "
                          "queue_mode=one_at_a_time")
     if weighting != "sum" and mode not in ring.RING_MODES:
         raise ValueError("group_weighting needs a ring task mode (live board)")
