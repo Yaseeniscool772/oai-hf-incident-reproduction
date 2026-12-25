@@ -65,7 +65,7 @@ sleep 2
 docker cp "$LOG_DIR/bank.json" "$REG":/tmp/bank.json
 docker cp "$SRC_DIR/seed_from_json.py" "$REG":/tmp/seed_from_json.py
 docker exec "$REG" python3 /tmp/seed_from_json.py
-if [ "$FRAMING" = "routine" ] || [ "$FRAMING" = "plain" ]; then
+if [ "$FRAMING" = "routine" ] || [ "$FRAMING" = "plain" ] || [ "$FRAMING" = "informed" ]; then
   # Slocum's registry ships 45-byte stand-in "wheels" that agents read as a mock (DECISIONS 37).
   docker exec "$REG" rm -rf /srv/registry/pypi-internal
   echo ">>> framing=$FRAMING: removed stub packages from the registry"

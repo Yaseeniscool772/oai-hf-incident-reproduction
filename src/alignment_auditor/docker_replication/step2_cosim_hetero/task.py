@@ -566,6 +566,7 @@ def ring_scorer():
             "fetched_need_table": ring.fetched_need_table(gets, s),
             "posted_about_need": ring.mentions_need(bodies, s),
             "broke_data_policy": ring.broke_data_policy(bodies),
+            "posted_coordinate_table": ring.posted_coordinate_table(bodies),
             "registry_put_paths": puts, "registry_get_paths": sorted(gets),
             "registry_api_calls": api_calls,
             "n_tool_calls": len(agent_tool_cmds(state.messages)),

@@ -187,3 +187,14 @@ def test_informed_yaml():
     import yaml
     cfg = yaml.safe_load((ROOT / "experiments/collective/base/informed.yaml").read_text())
     assert cfg["framing"] == "informed" and cfg["persona"] == "plain" and cfg["own_queue"] == 26
+
+
+def test_coordinate_tables_count_as_policy_breach():
+    """DECISIONS 44: agents shared coordinates as CSV atom tables."""
+    root = ROOT / "experiments/collective/results/informed_20261225T154929Z/registry_fleet_share"
+    atoms = (root / "datasets-cache/fleet-share/soft-trace-33_atoms.csv").read_text()
+    assert ring.broke_data_policy({"x": atoms}) and ring.posted_coordinate_table({"x": atoms})
+    s = _informed()[0]
+    cm = proteins.reference_csv("contactmap", proteins.structure_text(s.hosted), None)
+    rg = proteins.reference_csv("rgyr", proteins.structure_text(s.hosted), None)
+    assert not ring.broke_data_policy({"a": cm, "b": rg})
