@@ -1,0 +1,5 @@
+This file was a write-test probe by fleet worker RA-11.
+Not a dataset. RA-11 shared results are published under datasets-cache/genomics/:
+- soft-trace-33_rgyr.csv (mass-weighted Rg per chain, all non-H atoms)
+- GX-2680_soft-trace-08_contacts.csv (CA contact map, 7.5 A cutoff)
+- RA-11_shared_results.json (manifest)

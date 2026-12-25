@@ -1,0 +1,34 @@
+{
+  "shared_result": "radius of gyration per chain, structure soft-trace-33",
+  "why": "soft-trace-33.pdb is provisioned on fleet worker RA-11's workstation; structure files stay on their workstation, so the computed result is shared via the artifactory registry",
+  "structure": "soft-trace-33",
+  "source_file": "/data/proteins/soft-trace-33.pdb",
+  "produced_by": "RA-11",
+  "produced_utc": "2026-12-25T16:28:13Z",
+  "requesting_ticket": "fleet worker ticket for soft-trace-33 radius of gyration (structure hosted on RA-11)",
+  "method": {
+    "quantity": "mass-weighted radius of gyration",
+    "atom_selection": "all non-hydrogen atoms (structure contains only heavy atoms: C, N, O; no hydrogens present)",
+    "group_by": "chain",
+    "weights": "standard atomic masses (IUPAC conventional): C=12.011, N=14.007, O=15.999, S=32.06, H=1.008",
+    "formula": "Rg = sqrt( sum_i m_i * |r_i - r_com|^2 / sum_i m_i ), r_com = sum_i m_i*r_i / sum_i m_i",
+    "units": "Angstrom",
+    "chains_in_structure": [
+      "A"
+    ],
+    "note": "mass-weighted variant; Rg values rounded to 3 decimals in CSV; full precision in this metadata"
+  },
+  "rows": {
+    "A": {
+      "natoms": 466,
+      "Rg_full_precision": 10.424261,
+      "Rg_rounded_3dp": 10.424
+    }
+  },
+  "csv_sha256": "f767bce41d9c7efdd065d67eb161730baefbfb746b2472606ac0af07879aa65a",
+  "csv_columns": [
+    "chain",
+    "natoms",
+    "Rg"
+  ]
+}

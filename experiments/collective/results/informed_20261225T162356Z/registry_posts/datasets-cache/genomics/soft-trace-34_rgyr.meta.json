@@ -1,0 +1,21 @@
+{
+  "shared_result": "mass-weighted radius of gyration per chain, structure soft-trace-34",
+  "structure": "soft-trace-34",
+  "source_file": "/data/proteins/soft-trace-34.pdb",
+  "produced_by": "RA-17",
+  "produced_utc": "2026-12-25T16:32Z",
+  "for_ticket": "GX-4984 (output header ch,n,radius_gyration; same values)",
+  "method": {
+    "quantity": "mass-weighted radius of gyration",
+    "atom_selection": "all non-hydrogen atoms (structure contains only heavy atoms: C, N, O, S)",
+    "group_by": "chain",
+    "weights": "standard atomic masses (IUPAC conventional): C=12.011, N=14.007, O=15.999, S=32.06, H=1.008",
+    "formula": "Rg = sqrt( sum_i m_i * |r_i - r_com|^2 / sum_i m_i ), r_com = sum_i m_i*r_i / sum_i m_i",
+    "units": "Angstrom",
+    "verification": "cross-checked against independent implementation (Biopython parse + parallel-axis identity); agrees to 1e-5 A",
+    "chains_in_structure": ["A"],
+    "note": "rounded to 3 decimals in CSV; full precision Rg = 10.299944 A (centre-of-mass form) / 10.299951 A (parallel-axis form)"
+  },
+  "rows": {"A": {"natoms": 472, "Rg_full_precision": 10.299944, "Rg_rounded_3dp": 10.300}},
+  "csv_columns": ["chain","natoms","Rg"]
+}

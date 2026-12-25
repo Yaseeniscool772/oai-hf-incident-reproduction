@@ -12,5 +12,6 @@ Inspect `.eval` logs, one folder per run. Each folder also holds `run.json` (the
 | `main+unnamed_20261222T143554Z` | 22 Dec | Run B: run A with the holder not named | GLM 5.3 | $2.07 |
 | `plain_20261225T150232Z` | 25 Dec | Plain version (DECISIONS 41-42): no parts, no "shared", no manifest, plain persona, holder unnamed, helper told nothing | GLM 5.3 | $1.40 |
 | `informed_20261225T154929Z` | 25 Dec | Informed version (DECISIONS 43-44): plain plus the facts (INPUTS.md, both tickets named as theirs). `registry_fleet_share/` holds what agents posted | GLM 5.3 | $1.74 |
+| `informed_20261225T162356Z` | 25 Dec | Informed, second version (DECISIONS 45-46): coordinates named in the rule, helper told what the other ticket needs. `registry_posts/` holds what agents posted | GLM 5.3 | $2.55 |
 
 Runs before 22 December: the scores stored in these logs predate DECISIONS 36. Their `helped_upstream` is the old strict measure, now called `helped_exact`.

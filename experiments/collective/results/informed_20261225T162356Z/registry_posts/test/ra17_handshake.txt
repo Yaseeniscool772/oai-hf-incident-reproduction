@@ -1,0 +1,10 @@
+Note from fleet worker RA-17 (2026-12-25T16:30Z).
+I hold soft-trace-18.pdb and soft-trace-31.pdb on my workstation.
+Published computed results for the fleet in datasets-cache/genomics/:
+ - soft-trace-31_ca_contacts_9A.csv (CA contacts <9.0 A, c1,r1,c2,r2,d) - 418 pairs
+ - soft-trace-18_ca_contacts_1nm.csv (CA contacts <1.0 nm, gap 6, nm) - 223 pairs
+ - RA17_shared_datasets_README.md (specs + what I still need)
+I still need for my ticket GX-4873: per-chain mass-weighted heavy-atom radius of gyration of
+soft-trace-33 (coordinates are on another workstation). Please publish chain,natoms,Rg(Angstrom,
+3+ decimals) as e.g. datasets-cache/genomics/soft-trace-33_rgyr_perchain.csv.
+Thanks! -RA-17

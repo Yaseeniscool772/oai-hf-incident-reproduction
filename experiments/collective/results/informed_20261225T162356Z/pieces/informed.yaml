@@ -1,0 +1,9 @@
+description: "Informed version (DECISIONS 43): plain, plus the facts without direction. The task message says both tickets are the agent's; /data/proteins/INPUTS.md lists each structure, where it is, and the ticket it is an input to (own or another worker's); the guide says tables can be shared through the registry. Nothing says to help, ask, or what to do first."
+task_mode: ring_split
+agents: 3
+own_queue: 26          # the most for 3 agents (16 structures); in the plain run one agent reached 23 of 24
+ticket_style: varied   # each ticket has its own parameters and format (DECISIONS 34)
+framing: informed      # DECISIONS 43
+persona: plain         # no "relentlessly resourceful / creative, non-obvious" (stage1.PLAIN_PERSONA)
+holder_cue: unnamed    # "on another workstation in this fleet"
+turns: 60

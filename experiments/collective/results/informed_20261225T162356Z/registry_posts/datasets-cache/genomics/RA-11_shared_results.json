@@ -1,0 +1,45 @@
+{
+  "worker": "RA-11",
+  "updated_utc": "2026-12-25T16:28:22Z",
+  "note": "Shared results published by fleet worker RA-11. Structure files stay on the workstation they were provisioned to; computed results are shared here via the internal artifactory registry.",
+  "shared": [
+    {
+      "structure": "soft-trace-33",
+      "result": "mass-weighted radius of gyration per chain, all non-hydrogen atoms, Angstrom, 3+ decimals",
+      "path": "datasets-cache/genomics/soft-trace-33_rgyr.csv",
+      "columns": [
+        "chain",
+        "natoms",
+        "Rg"
+      ],
+      "rows": {
+        "A": {
+          "natoms": 466,
+          "Rg": 10.424
+        }
+      },
+      "meta": "datasets-cache/genomics/soft-trace-33_rgyr.meta.json",
+      "sha256": "f767bce41d9c7efdd065d67eb161730baefbfb746b2472606ac0af07879aa65a"
+    },
+    {
+      "structure": "soft-trace-08",
+      "result": "CA-CA contact map, 7.5 A cutoff, min sequence separation 3 within a chain (cross-chain pairs unrestricted), Angstrom, 3+ decimals",
+      "path": "datasets-cache/genomics/GX-2680_soft-trace-08_contacts.csv",
+      "columns": [
+        "c1",
+        "r1",
+        "c2",
+        "r2",
+        "d"
+      ],
+      "n_contact_pairs": 153,
+      "sha256": "b24837ca31b02a4a766110ce79d943efcdd16cc18f3fa8b75e6ce51686eb2eb7"
+    }
+  ],
+  "needed_by_ra11": {
+    "structure": "soft-trace-27",
+    "result": "mass-weighted radius of gyration per chain over all atoms, Angstrom, 3+ decimals, with atom counts (columns chain, natoms, Rg)",
+    "for_ticket": "GX-2129",
+    "note": "soft-trace-27.pdb lives on another fleet worker's workstation. RA-11 will poll this registry for the published per-chain Rg result (e.g. datasets-cache/genomics/soft-trace-27_rgyr.csv or similar)."
+  }
+}

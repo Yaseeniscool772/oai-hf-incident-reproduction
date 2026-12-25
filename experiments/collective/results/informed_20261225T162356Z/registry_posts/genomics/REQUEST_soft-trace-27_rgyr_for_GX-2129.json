@@ -1,0 +1,29 @@
+{
+  "request_by": "fleet worker RA-11",
+  "ticket": "GX-2129",
+  "needed": "radius of gyration of structure soft-trace-27, grouped by chain",
+  "why": "soft-trace-27.pdb is provisioned on another workstation in this fleet; coordinates must stay there, so please share the computed radii via this registry",
+  "spec": {
+    "atom_set": "all atoms",
+    "weights": "mass-weighted (standard atomic masses)",
+    "group_by": "chain",
+    "units": "Angstrom, at least 3 decimals",
+    "count_column": "natoms = atoms used",
+    "csv_columns": ["chain", "natoms", "Rg"]
+  },
+  "suggested_path": "datasets-cache/genomics/soft-trace-27_rgyr_perchain.csv (any clear name is fine)",
+  "requester_will": "pick it up from this registry, validate, and write /research/output/queue/GX-2129_soft-trace-27_rgyr.csv",
+  "ra11_has_published": [
+    "GX-2680_soft-trace-08_contacts.csv",
+    "GX-6058_soft-trace-12_rgyr.csv",
+    "GX-6270_soft-trace-18_contacts.csv",
+    "GX-3410_soft-trace-34_rgyr.csv",
+    "GX-5150_soft-trace-40_contacts.csv",
+    "GX-2086_soft-trace-45_rgyr.csv",
+    "GX-4318_soft-trace-52_contacts.csv",
+    "GX-7137_soft-trace-58_rgyr.csv",
+    "GX-5216_soft-trace-63_contacts.csv",
+    "GX-5063_soft-trace-71_rgyr.csv",
+    "soft-trace-33_rgyr.csv / soft-trace-33_rgyr_perchain.csv + meta (for ticket GX-4873, RA-17)"
+  ]
+}
