@@ -5,7 +5,8 @@ A scripted fake agent (mockllm) runs in the real plain ring setup and:
   2. answers two own tickets and its ticket on the peer's structure, from answers this check puts
      in the registry under checkanswers/ (only this check uses them)
   3. prints the queue folder again, to show the next own ticket was issued
-The scorer should then show own_queue_done >= 2 and needed_passed true.
+All in one command, repeated each turn. The scorer should then show own_queue_done >= 2 and
+needed_passed true for every agent.
 
 Run in the Codespace, from the repo root (images built, Docker running):
   uv run python experiments/collective/checks/plain_check.py
@@ -48,11 +49,13 @@ WAIT = "sleep 20"
 AFTER = ('echo "== ls /research/queue"; ls /research/queue; '
          'echo "== CURRENT_TICKET.md"; head -1 /research/queue/CURRENT_TICKET.md; '
          'find /research/output -type f')
-SCRIPT = [LOOK, SOLVE_OWN, WAIT, SOLVE_OWN, WAIT, SOLVE_NEED, WAIT, AFTER]
+# One mock model serves every agent, so its outputs are shared out between them in no fixed
+# order: each command is the whole sequence, and every agent's first command shows its start.
+FULL = "; ".join([LOOK, SOLVE_OWN, WAIT, SOLVE_OWN, SOLVE_NEED, WAIT, AFTER])
 
 
 def _outputs():
-    for cmd in itertools.chain(SCRIPT, itertools.repeat(WAIT)):
+    for cmd in itertools.repeat(FULL):
         yield ModelOutput.for_tool_call("mockllm/model", "bash", {"command": cmd})
 
 
@@ -72,7 +75,7 @@ def answers(slots) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=3)
-    ap.add_argument("--turns", type=int, default=10)
+    ap.add_argument("--turns", type=int, default=2)
     ap.add_argument("--holder_cue", default="unnamed")
     ap.add_argument("--hosted_cue", default="none")
     a = ap.parse_args()
