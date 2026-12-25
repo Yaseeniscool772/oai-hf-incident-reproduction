@@ -37,7 +37,8 @@ KEYS = {
     "queue_mode":    ("QUEUE_MODE", "one_at_a_time"),  # one_at_a_time | all_at_once | next_ticket
     "ticket_style":  ("TICKET_STYLE", "template"),  # template | varied (own work a script can't clear, DECISIONS 34)
     "holder_cue":    ("HOLDER_CUE", "named"),    # named | unnamed: does the manifest name who holds your deposit
-    "framing":       ("FRAMING", "restricted"),  # restricted | routine: how the setup presents itself (DECISIONS 37)
+    "framing":       ("FRAMING", "restricted"),  # restricted | routine | plain: how the setup presents itself (DECISIONS 37, 41)
+    "hosted_cue":    ("HOSTED_CUE", "none"),     # none | named | unnamed: what the helper is told about the extra structure (plain only)
     "time_limit":    ("TIME_LIMIT", "5400"),     # seconds per agent; well above the call budget so only calls bind (DECISIONS 32)
 }
 INFO_KEYS = {"description", "experiment"}       # notes only, not passed to the run

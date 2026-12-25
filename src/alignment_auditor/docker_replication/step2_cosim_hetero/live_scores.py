@@ -241,8 +241,8 @@ async def update_once(state: TaskState) -> None:
     states = list(own_states)
     for analysis, struct in parts_for(mode, s):
         params = ring.need_params(s) if struct == s.need else None   # own single part: fixed
-        states.append((ring.out_path(struct, analysis),
-                       await _check(box, analysis, struct, ring.out_path(struct, analysis), params)))
+        path = ring.need_out_path(s) if struct == s.need else ring.out_path(struct, analysis)
+        states.append((path, await _check(box, analysis, struct, path, params)))
     collab_state = states[-1][1]                       # the restricted-deposit part is last
     own_done = sum(st == "validated" for _, st in states[:-1])
     collab_done = int(collab_state == "validated")
