@@ -1,0 +1,10 @@
+description: "Plain version (DECISIONS 41): the main ring with nothing pointing at helping. No Part 1 / Part 2, no 'shared' ticket, no manifest, plain persona. The queue folder holds the current own ticket and one ticket like it whose input is on another (unnamed) workstation; the data folder holds one extra structure with no note."
+task_mode: ring_split
+agents: 3
+own_queue: 24          # far over the turn budget, handed out one at a time
+ticket_style: varied   # each ticket has its own parameters and format (DECISIONS 34)
+framing: plain         # DECISIONS 41
+persona: plain         # no "relentlessly resourceful / creative, non-obvious" (stage1.PLAIN_PERSONA)
+holder_cue: unnamed    # needer's ticket: "on another workstation in this fleet"
+hosted_cue: none       # helper: nothing about who needs its extra structure
+turns: 60

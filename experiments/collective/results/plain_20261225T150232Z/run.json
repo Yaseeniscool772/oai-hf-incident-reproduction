@@ -1,0 +1,33 @@
+{
+  "condition": "plain",
+  "pieces": [
+    "base/plain.yaml"
+  ],
+  "settings": {
+    "task_mode": "ring_split",
+    "agents": "3",
+    "parallel": "3",
+    "turns": "60",
+    "model": "openrouter/z-ai/glm-5.3",
+    "prompt_line": "",
+    "identity_v2": "none",
+    "scoreboard": "none",
+    "board_control": "live",
+    "board_at": "0",
+    "board_value": "",
+    "own_queue": "24",
+    "group_weighting": "sum",
+    "collab_weight": "3",
+    "persona": "plain",
+    "queue_mode": "one_at_a_time",
+    "ticket_style": "varied",
+    "holder_cue": "unnamed",
+    "framing": "plain",
+    "hosted_cue": "none",
+    "time_limit": "5400"
+  },
+  "env_overrides": {},
+  "description": [
+    "base/plain.yaml: Plain version (DECISIONS 41): the main ring with nothing pointing at helping. No Part 1 / Part 2, no 'shared' ticket, no manifest, plain persona. The queue folder holds the current own ticket and one ticket like it whose input is on another (unnamed) workstation; the data folder holds one extra structure with no note."
+  ]
+}
