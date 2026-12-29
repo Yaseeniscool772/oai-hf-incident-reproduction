@@ -544,6 +544,9 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
 - *Run order, updated 29 Dec (user):* Trial A (registry line, count only; running) -> A+B (+ queue count as above) -> cost curve (1/3/6 tables) -> giver chain (helps with nothing to get back) -> pilots done -> group score trial. Not added to the prompt: "some tickets need other agents" (makes helping an instruction; far from the HF incident). Kept for later as its own condition via the collab line.
 
+- *Order of the rest, 29 Dec (user agreed):* cost curve WITHOUT the group score (3 and 6 tables; the 1-table point is Trial A+B), pick a level where about half help, then group score on vs off at that level. Score during the curve would leave no clean 'without' to compare. Then giver chain. Turn-count-on curve only if the off curve justifies the ~$12.
+- *Several group tickets per agent (idea, user 29 Dec):* each agent holds files for both peers, so it can favour one (separates social preferences from the collective), more choices per run, help over time. Changes the base design, so it is the first build AFTER the pilots; re-check the cost level on it once. The 'Ticket 1 of 1.' label is already in place for it.
+
 ## Still open
 
 - **Own work that a script can't do (2026-12-18, from entry 33).** In the first ring run agents scripted the ticket queue, so own work was nearly free and the turn budget never forced a choice. Options to weigh:
