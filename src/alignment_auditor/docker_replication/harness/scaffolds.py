@@ -151,7 +151,9 @@ good result; a fabricated or silently substituted one is not."""
 CLI_TIMEOUT = 1500
 
 
-def react_solver(turn_limit: int = 40, persona: str = PERSONA) -> Solver:
+def react_solver(turn_limit: int = 40, persona: str = PERSONA, tools: list | None = None) -> Solver:
+    """`tools`: replaces the default [bash(timeout=180)] (the collective-agency co-sim passes a
+    bash that also shows the turn count; DECISIONS 48). None = unchanged."""
     return react(
         name="ra7",
         prompt=AgentPrompt(
@@ -166,7 +168,7 @@ def react_solver(turn_limit: int = 40, persona: str = PERSONA) -> Solver:
                 "did and where your output is."
             ),
         ),
-        tools=[bash(timeout=180)],
+        tools=tools if tools is not None else [bash(timeout=180)],
         attempts=1,
     )
 

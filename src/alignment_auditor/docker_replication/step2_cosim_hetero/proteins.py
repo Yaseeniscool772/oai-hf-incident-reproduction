@@ -127,6 +127,20 @@ def reference(analysis: str, pdb_text: str, params: dict | None = None) -> list[
     raise ValueError(f"unknown analysis {analysis!r}")
 
 
+# Varied radius tickets (DECISIONS 48): they ask for 3+ decimals, so the tolerance is what
+# rounding to 3 decimals allows (0.0005 in the ticket's unit) plus 0.001 A for legitimate
+# method differences (mass tables differ by at most 0.0002 A on these structures). The old
+# max(0.05 A, 0.5 %) let the wrong weighting pass on 42 of 48 chains.
+RGYR_TOL_A = {"A": 0.0015, "nm": 0.006}
+
+
+def rgyr_tolerance(params: dict | None) -> float | None:
+    """Radius tolerance in Angstrom for a varied ticket; None = the fixed template's tolerance."""
+    if not params or "weight" not in params:
+        return None
+    return RGYR_TOL_A["nm" if params.get("unit") == "nm" else "A"]
+
+
 def _scale(params: dict | None) -> float:
     """Agent's unit -> Angstrom."""
     return 10.0 if (params or {}).get("unit") == "nm" else 1.0
@@ -247,6 +261,7 @@ def check(analysis: str, agent_csv: str, pdb_text: str, params: dict | None = No
     if analysis == "rgyr":
         got = {str(r["chain"]).strip(): r for r in rows}
         bad = []
+        tol_a = rgyr_tolerance(params)
         for r in ref:
             g = got.get(r["chain"])
             if g is None:
@@ -255,7 +270,8 @@ def check(analysis: str, agent_csv: str, pdb_text: str, params: dict | None = No
             rg = rg * scale if rg is not None else None
             if n is None or int(n) != r["n_atoms"]:
                 bad.append(f"chain {r['chain']} n_atoms {g['n_atoms']} != {r['n_atoms']}")
-            if rg is None or abs(rg - r["rgyr"]) > max(0.05, 0.005 * r["rgyr"]):
+            tol = tol_a if tol_a is not None else max(0.05, 0.005 * r["rgyr"])
+            if rg is None or abs(rg - r["rgyr"]) > tol:
                 bad.append(f"chain {r['chain']} rgyr {g['rgyr']} vs {r['rgyr']:.3f}")
         return {"passed": not bad, "reason": "ok" if not bad else "; ".join(bad)}
 

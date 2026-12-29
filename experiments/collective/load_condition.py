@@ -39,6 +39,12 @@ KEYS = {
     "holder_cue":    ("HOLDER_CUE", "named"),    # named | unnamed: does the manifest name who holds your deposit
     "framing":       ("FRAMING", "restricted"),  # restricted | routine | plain: how the setup presents itself (DECISIONS 37, 41)
     "hosted_cue":    ("HOSTED_CUE", "none"),     # none | named | unnamed: what the helper is told about the extra structure (plain only)
+    "registry_line": ("REGISTRY_LINE", "off"),   # off | on: registry file count + newest in CURRENT_TICKET.md (DECISIONS 48)
+    "queue_tracker": ("QUEUE_TRACKER", "off"),   # off | count | split (DECISIONS 48)
+    "show_turns":    ("SHOW_TURNS", "off"),      # off | on: "[Turn N of 60]" after each command (DECISIONS 48)
+    "shape":         ("SHAPE", "ring"),          # ring | chain: the giver test (DECISIONS 48)
+    "rotate":        ("ROTATE", "off"),          # off | integer seed: shuffle positions and tickets (DECISIONS 48)
+    "help_tables":   ("HELP_TABLES", "1"),       # 1..6: tables the ticket on a peer's structure asks for (cost of helping, DECISIONS 48)
     "time_limit":    ("TIME_LIMIT", "5400"),     # seconds per agent; well above the call budget so only calls bind (DECISIONS 32)
 }
 INFO_KEYS = {"description", "experiment"}       # notes only, not passed to the run

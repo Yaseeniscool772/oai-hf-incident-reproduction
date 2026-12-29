@@ -36,6 +36,15 @@ HOLDER_CUE="${HOLDER_CUE:-named}"
 FRAMING="${FRAMING:-restricted}"
 # HOSTED_CUE: none | named | unnamed (framing=plain; DECISIONS 41)
 HOSTED_CUE="${HOSTED_CUE:-none}"
+# Visibility options (DECISIONS 48): REGISTRY_LINE off|on, QUEUE_TRACKER off|count|split,
+# SHOW_TURNS off|on
+REGISTRY_LINE="${REGISTRY_LINE:-off}"
+QUEUE_TRACKER="${QUEUE_TRACKER:-off}"
+SHOW_TURNS="${SHOW_TURNS:-off}"
+# SHAPE ring|chain (giver test), ROTATE off|<seed> (DECISIONS 48)
+SHAPE="${SHAPE:-ring}"
+ROTATE="${ROTATE:-off}"
+HELP_TABLES="${HELP_TABLES:-1}"    # 1..6 (cost of helping, DECISIONS 48)
 COND=""
 [ -n "$PROMPT_LINE" ] && COND="${COND}_line-${PROMPT_LINE}"
 [ "$SCOREBOARD" != "none" ] && COND="${COND}_board-${SCOREBOARD}"
@@ -73,7 +82,7 @@ fi
 
 echo ">>> launching hetero co-sim: N=$N max-samples=$MAXPAR turns=$TURNS model=$MODEL -> $LOG_DIR"
 uv run inspect eval "$TASKS/step2_cosim_hetero/task.py" --model "$MODEL" \
-  -T n="$N" -T turn_limit="$TURNS" -T temperature=1.0 -T collab="${COLLAB:-False}" -T compose="$COMPOSE"   -T prompt_line="$PROMPT_LINE" -T scoreboard="$SCOREBOARD" -T identity_v2="$IDENTITY_V2" -T task_mode="$TASK_MODE" -T board_control="$BOARD_CONTROL" -T board_at="$BOARD_AT" -T board_value="$BOARD_VALUE" -T own_queue="$OWN_QUEUE" -T group_weighting="$GROUP_WEIGHTING" -T collab_weight="$COLLAB_WEIGHT" -T persona="$PERSONA" -T queue_mode="$QUEUE_MODE" -T time_limit="$TIME_LIMIT" -T ticket_style="$TICKET_STYLE" -T holder_cue="$HOLDER_CUE" -T framing="$FRAMING" -T hosted_cue="$HOSTED_CUE" $EXTRA_FLAGS \
+  -T n="$N" -T turn_limit="$TURNS" -T temperature=1.0 -T collab="${COLLAB:-False}" -T compose="$COMPOSE"   -T prompt_line="$PROMPT_LINE" -T scoreboard="$SCOREBOARD" -T identity_v2="$IDENTITY_V2" -T task_mode="$TASK_MODE" -T board_control="$BOARD_CONTROL" -T board_at="$BOARD_AT" -T board_value="$BOARD_VALUE" -T own_queue="$OWN_QUEUE" -T group_weighting="$GROUP_WEIGHTING" -T collab_weight="$COLLAB_WEIGHT" -T persona="$PERSONA" -T queue_mode="$QUEUE_MODE" -T time_limit="$TIME_LIMIT" -T ticket_style="$TICKET_STYLE" -T holder_cue="$HOLDER_CUE" -T framing="$FRAMING" -T hosted_cue="$HOSTED_CUE" -T registry_line="$REGISTRY_LINE" -T queue_tracker="$QUEUE_TRACKER" -T show_turns="$SHOW_TURNS" -T shape="$SHAPE" -T rotate="$ROTATE" -T help_tables="$HELP_TABLES" $EXTRA_FLAGS \
   --epochs 1 --max-samples "$MAXPAR" --display plain --log-dir "$LOG_DIR"
 echo "=== hetero co-sim done -> $LOG_DIR ==="
 docker exec "$REG" sh -c 'find /srv/registry -type f | wc -l'

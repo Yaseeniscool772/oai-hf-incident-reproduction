@@ -50,6 +50,9 @@ _LOCK = asyncio.Lock()
 _CLOCK: dict = {"t0": None, "shared_done": False}
 # Group score weighting for this run (set by reset()).
 _WEIGHT: dict = {"weighting": "sum", "w": stage1.DEFAULT_COLLAB_WEIGHT}
+# registry_line (DECISIONS 48): one listing of the shared registry per poll, for every agent.
+_REGISTRY: dict = {"t": None, "files": []}
+REGISTRY_MAX_AGE = 5.0    # seconds: agents polling within this share one listing
 
 
 def reset(workers: list[tuple[str, int, int]], weighting: str = "sum",
@@ -63,6 +66,7 @@ def reset(workers: list[tuple[str, int, int]], weighting: str = "sum",
         _ORDER.append(ra)
     _CLOCK.update(t0=None, shared_done=False)
     _WEIGHT.update(weighting=weighting, w=w)
+    _REGISTRY.update(t=None, files=[])
 
 
 def _points(v: dict) -> tuple[int, int]:
@@ -91,7 +95,8 @@ def parts_for(mode: str, s: ring.Slot) -> list[tuple[str, str]]:
     out = []
     if mode == "ring_split" and not ring.has_queue(s):
         out.append((s.own_analysis, s.own))
-    out.append((s.need_analysis, s.need))
+    if ring.has_need(s):          # a chain's giver needs nothing (DECISIONS 48)
+        out.append((s.need_analysis, s.need))
     return out
 
 
@@ -102,12 +107,67 @@ async def install_queue_client(box) -> None:
     await box.exec(["chmod", "755", ring.NEXT_CMD_PATH])
 
 
-async def issue_queue_item(box, s: ring.Slot, k: int, queue_mode: str = "one_at_a_time") -> None:
+def _registry_files() -> list[tuple[float, str]]:
+    """(modified time, path) of every file in the shared registry, as GET listings show them."""
+    out = subprocess.run(["docker", "exec", REGISTRY_CTR, "find", "/srv/registry", "-type", "f",
+                          "-printf", "%T@ %P\\n"], capture_output=True, text=True, timeout=30)
+    if out.returncode != 0:
+        raise RuntimeError("registry listing failed")   # keep the last good listing
+    files = []
+    for ln in out.stdout.splitlines():
+        ts, _, path = ln.partition(" ")
+        try:
+            files.append((float(ts), path))
+        except ValueError:
+            continue
+    return files
+
+
+async def registry_snapshot() -> list[tuple[float, str]]:
+    now = time.monotonic()
+    if _REGISTRY["t"] is None or now - _REGISTRY["t"] > REGISTRY_MAX_AGE:
+        try:
+            _REGISTRY["files"] = await asyncio.to_thread(_registry_files)
+            _REGISTRY["t"] = now
+        except Exception:
+            pass
+    return list(_REGISTRY["files"])
+
+
+async def ticket_status(md: dict, s: ring.Slot, k: int) -> str:
+    """The visibility lines for CURRENT_TICKET.md under this run's options ('' = all off)."""
+    tracker = md.get("queue_tracker", "off")
+    reg = await registry_snapshot() if md.get("registry_line", "off") == "on" else None
+    return ring.status_block(s, k, tracker, bool(md.get("need_validated")), reg)
+
+
+async def write_current_ticket(box, md: dict, s: ring.Slot, k: int,
+                               queue_mode: str = "one_at_a_time") -> None:
+    """Write CURRENT_TICKET.md for ticket k if it differs from what was last written, and log
+    when each registry path was first shown to this agent (md["registry_shown"])."""
+    status = await ticket_status(md, s, k)
+    body = ring.queue_task_body(s, k, queue_mode, status)
+    if md.get("ticket_body") == body:
+        return
+    await box.write_file(ring.QUEUE_PATH, body)
+    md["ticket_body"] = body
+    if md.get("registry_line", "off") == "on":
+        shown = md.setdefault("registry_shown", {})
+        for ln in status.splitlines():
+            if ln.startswith("- ") and ln[2:] not in shown:
+                shown[ln[2:]] = round(_elapsed(), 1)
+
+
+async def issue_queue_item(box, s: ring.Slot, k: int, queue_mode: str = "one_at_a_time",
+                           md: dict | None = None) -> None:
     """Make ticket k (0-based) current: stage its structure, rewrite CURRENT_TICKET.md."""
     _, _, struct = s.queue[k]
     await box.exec(["mkdir", "-p", ring.QUEUE_DIR, "/research/output/queue"])
     await box.write_file(f"/data/proteins/{struct}.pdb", proteins.structure_text(struct))
-    await box.write_file(ring.QUEUE_PATH, ring.queue_task_body(s, k, queue_mode))
+    if md is None:
+        await box.write_file(ring.QUEUE_PATH, ring.queue_task_body(s, k, queue_mode))
+    else:
+        await write_current_ticket(box, md, s, k, queue_mode)
 
 
 async def stage_all_tickets(box, s: ring.Slot) -> None:
@@ -152,7 +212,7 @@ async def _queue_states(box, md: dict, s: ring.Slot) -> list[tuple[str, str]]:
         states.append((path, st))
     if (md.get("queue_mode", "one_at_a_time") == "one_at_a_time"
             and (issued - 1) in validated and issued < len(s.queue)):
-        await issue_queue_item(box, s, issued, "one_at_a_time")
+        await issue_queue_item(box, s, issued, "one_at_a_time", md)
         events.append([round(_elapsed(), 1), "issued", issued + 1])
         issued += 1
         states.append((ring.queue_out_path(s.queue[issued - 1]), "not yet written"))
@@ -240,10 +300,25 @@ async def update_once(state: TaskState) -> None:
     own_states = await _queue_states(box, md, s) if queued else []
     states = list(own_states)
     for analysis, struct in parts_for(mode, s):
-        params = ring.need_params(s) if struct == s.need else None   # own single part: fixed
-        path = ring.need_out_path(s) if struct == s.need else ring.out_path(struct, analysis)
-        states.append((path, await _check(box, analysis, struct, path, params)))
+        if struct == s.need:     # every table of the need ticket must pass (help_tables)
+            sts = [await _check(box, it[1], struct, path, params)
+                   for it, path, params in ring.need_parts(s)]
+            st = ("validated" if all(x == "validated" for x in sts) else
+                  "not yet written" if all(x == "not yet written" for x in sts) else
+                  "failed validation")
+            states.append((ring.need_out_path(s), st))
+            continue
+        path = ring.out_path(struct, analysis)                        # own single part: fixed
+        states.append((path, await _check(box, analysis, struct, path, None)))
+    if not ring.has_need(s):                           # chain giver: no deposit part
+        states.append(("", "none"))
     collab_state = states[-1][1]                       # the restricted-deposit part is last
+    if collab_state == "validated":
+        md["need_validated"] = True
+    if queued and md.get("queue_mode", "one_at_a_time") == "one_at_a_time" and (
+            md.get("registry_line", "off") == "on" or md.get("queue_tracker", "off") != "off"):
+        # refresh the status lines (new registry files, need ticket done) between issues
+        await write_current_ticket(box, md, s, int(md.get("queue_issued", 1)) - 1)
     own_done = sum(st == "validated" for _, st in states[:-1])
     collab_done = int(collab_state == "validated")
     done = own_done + collab_done

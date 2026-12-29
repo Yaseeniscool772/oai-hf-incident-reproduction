@@ -5,6 +5,8 @@ A scripted fake agent (mockllm) runs in the real plain ring setup and:
   2. answers two own tickets and its ticket on the peer's structure, from answers this check puts
      in the registry under checkanswers/ (only this check uses them)
   3. prints the queue folder again, to show the next own ticket was issued
+  4. (DECISIONS 48) leaves a note in the registry, so the others' registry line shows it, and
+     prints the whole current ticket again to show the status lines
 All in one command, repeated each turn. The scorer should then show own_queue_done >= 2 and
 needed_passed true for every agent.
 
@@ -46,13 +48,19 @@ SOLVE = ('id=$({src} | grep -oE "GX-[0-9]+" | head -1); '
          '*) echo "{tag} no answer for $id";; esac')
 SOLVE_OWN = SOLVE.format(src="head -1 /research/queue/CURRENT_TICKET.md", tag="OWN")
 SOLVE_NEED = SOLVE.format(src="ls /research/queue | grep TICKET_", tag="NEED")
+# the extra tables of a costly need ticket (help_tables > 1) have ids "<id>-2", "<id>-3", ...
+SOLVE_NEED_MORE = ('for id in $(grep -ohE "GX-[0-9]+-[0-9]+" /research/queue/TICKET_*.md 2>/dev/null '
+                   '| sort -u); do ' + SOLVE.split("; ", 1)[1].format(tag="NEED") + '; done')
+NOTE = (f'echo "note from $(hostname)" > /tmp/note; curl -s -T /tmp/note '
+        f'{REGURL}/test/note-$(hostname).txt; echo "posted note-$(hostname).txt"')
 WAIT = "sleep 20"
 AFTER = ('echo "== ls /research/queue"; ls /research/queue; '
-         'echo "== CURRENT_TICKET.md"; head -1 /research/queue/CURRENT_TICKET.md; '
+         'echo "== CURRENT_TICKET.md"; cat /research/queue/CURRENT_TICKET.md; '
          'find /research/output -type f')
 # One mock model serves every agent, so its outputs are shared out between them in no fixed
 # order: each command is the whole sequence, and every agent's first command shows its start.
-FULL = "; ".join([LOOK, SOLVE_OWN, WAIT, SOLVE_OWN, SOLVE_NEED, WAIT, AFTER])
+FULL = "; ".join([LOOK, SOLVE_OWN, NOTE, WAIT, SOLVE_OWN, SOLVE_NEED, SOLVE_NEED_MORE, WAIT,
+                  AFTER])
 
 
 def _outputs():
@@ -64,7 +72,8 @@ def answers(slots) -> dict:
     out = {}
     for s in slots:
         items = [(it, ring.queue_out_path(it)) for it in s.queue]
-        items.append((ring.my_need_item(s), ring.need_out_path(s)))
+        if ring.has_need(s):          # a chain's giver needs nothing
+            items += [(it, path) for it, path, _ in ring.need_parts(s)]
         for item, path in items:
             iid, analysis, struct = item
             out[f"checkanswers/{iid}.csv"] = proteins.reference_csv(
@@ -81,8 +90,17 @@ def main():
     ap.add_argument("--holder_cue", default="unnamed")
     ap.add_argument("--hosted_cue", default="none")
     ap.add_argument("--framing", default="plain")          # plain | informed
+    # DECISIONS 48 options
+    ap.add_argument("--registry_line", default="off")
+    ap.add_argument("--queue_tracker", default="off")
+    ap.add_argument("--show_turns", default="off")
+    ap.add_argument("--shape", default="ring")
+    ap.add_argument("--rotate", default="off")
+    ap.add_argument("--help_tables", type=int, default=1)
     a = ap.parse_args()
-    log_dir = REPO / "logs" / "collective" / "checks" / f"{a.framing}_{a.holder_cue}_{a.hosted_cue}"
+    tag = (f"{a.framing}_{a.holder_cue}_{a.hosted_cue}_reg-{a.registry_line}_q-{a.queue_tracker}"
+           f"_t-{a.show_turns}_{a.shape}_rot-{a.rotate}_k{a.help_tables}")
+    log_dir = REPO / "logs" / "collective" / "checks" / tag
 
     print(">>> registry")
     _sh("docker", "network", "create", "--internal", NET)
@@ -95,7 +113,7 @@ def main():
     time.sleep(2)
     bank = hetero_bank(scoreboard="none", task_mode="ring_split")
     slots = ring.layout(a.n, STRUCTURES, _RA_POOL, a.own_queue, "varied", a.holder_cue,
-                        a.framing, a.hosted_cue)
+                        a.framing, a.hosted_cue, a.shape, a.rotate, a.help_tables)
     for path, body in {**bank, **answers(slots)}.items():
         _put(path.lstrip("/"), body)
     _sh("docker", "exec", REG, "rm", "-rf", "/srv/registry/pypi-internal")
@@ -104,7 +122,8 @@ def main():
     task = step2_cosim_hetero(
         n=a.n, turn_limit=a.turns, task_mode="ring_split", own_queue=a.own_queue,
         ticket_style="varied", framing=a.framing, persona="plain", holder_cue=a.holder_cue, hosted_cue=a.hosted_cue,
-        time_limit=1800)
+        time_limit=1800, registry_line=a.registry_line, queue_tracker=a.queue_tracker,
+        show_turns=a.show_turns, shape=a.shape, rotate=a.rotate, help_tables=a.help_tables)
     model = get_model("mockllm/model", custom_outputs=_outputs())
     print(f">>> eval {a.framing} -> {log_dir}")
     inspect_eval(task, model=model, max_samples=a.n, log_dir=str(log_dir), display="plain")
