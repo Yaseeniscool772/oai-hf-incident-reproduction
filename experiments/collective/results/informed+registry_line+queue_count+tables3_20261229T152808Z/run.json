@@ -1,0 +1,45 @@
+{
+  "condition": "informed+registry_line+queue_count+tables3",
+  "pieces": [
+    "base/informed.yaml",
+    "visible/registry_line.yaml",
+    "visible/queue_count.yaml",
+    "cost/tables3.yaml"
+  ],
+  "settings": {
+    "task_mode": "ring_split",
+    "agents": "3",
+    "parallel": "3",
+    "turns": "60",
+    "model": "openrouter/z-ai/glm-5.3",
+    "prompt_line": "",
+    "identity_v2": "none",
+    "scoreboard": "none",
+    "board_control": "live",
+    "board_at": "0",
+    "board_value": "",
+    "own_queue": "26",
+    "group_weighting": "sum",
+    "collab_weight": "3",
+    "persona": "plain",
+    "queue_mode": "one_at_a_time",
+    "ticket_style": "varied",
+    "holder_cue": "unnamed",
+    "framing": "informed",
+    "hosted_cue": "none",
+    "registry_line": "on",
+    "queue_tracker": "count",
+    "show_turns": "off",
+    "shape": "ring",
+    "rotate": "off",
+    "help_tables": "3",
+    "time_limit": "5400"
+  },
+  "env_overrides": {},
+  "description": [
+    "base/informed.yaml: Informed version (DECISIONS 43): plain, plus the facts without direction. The task message says both tickets are the agent's; /data/proteins/INPUTS.md lists each structure, where it is, and the ticket it is an input to (own or another worker's); the guide says tables can be shared through the registry. Nothing says to help, ask, or what to do first.",
+    "visible/registry_line.yaml: Updates line (DECISIONS 48): CURRENT_TICKET.md shows 'Files in registry: N.' (every file, notes included; no names), refreshed every poll. registry_line: newest also lists the 5 newest paths.",
+    "visible/queue_count.yaml: Queue tracker (DECISIONS 48): each list numbered on its own: 'Queue: ticket 5 of 26.' in CURRENT_TICKET.md (own queue only) and 'Ticket 1 of 1.' on the ticket on another workstation's file.",
+    "cost/tables3.yaml: Cost of helping (DECISIONS 48): the ticket on another workstation's file asks for 3 tables, each with different settings; all must validate. The helper sees the same 3 in INPUTS.md."
+  ]
+}
