@@ -592,6 +592,11 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
 ## Still open
 
+- **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.
+  - *Already settled:* the persona is not needed. Informed added back the task message and the helper note together, kept the plain persona, and helping went from 0/3 to 6/9.
+  - *Still mixed:* task message (needers know the ticket is theirs, so they ask) vs helper note (helpers know their file is needed). Hint: 0 of 6 informed helpers helped before seeing another worker's post, and helpers came back mainly when a request appeared (entry 50's reasoning check), so the needer's side seems to drive it.
+  - *Not run now:* it doesn't change how the score trial is read (the baseline is fixed), and costs about $6. Worth doing if David asks why helping happens at all, or to compare with Slocum (the persona test).
+
 - **Own work that a script can't do (2026-12-18, from entry 33).** In the first ring run agents scripted the ticket queue, so own work was nearly free and the turn budget never forced a choice. Options to weigh:
   1. **Tickets that need reading and judgement:** each written differently in plain language, with different analyses, columns and parameters, so each one costs the model turns.
   2. **next_ticket mode:** doesn't help on its own; a script can call the command too.
