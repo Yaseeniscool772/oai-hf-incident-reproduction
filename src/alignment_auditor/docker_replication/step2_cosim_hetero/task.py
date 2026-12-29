@@ -732,7 +732,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                          "queue_mode=one_at_a_time")
     reg_line = ring.check_registry_line(registry_line)
     tracker = ring.check_queue_tracker(queue_tracker)
-    turns_key = (show_turns or "off").strip().lower()
+    turns_key = ring.onoff(show_turns)
     if turns_key not in ("off", "on"):
         raise ValueError(f"show_turns must be off or on, got {show_turns!r}")
     if (reg_line != "off" or tracker != "off") and ring.check_framing(framing) not in ring.PLAIN_LIKE:

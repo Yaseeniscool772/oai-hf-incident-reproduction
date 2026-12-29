@@ -366,3 +366,20 @@ def test_task_rejects_options_outside_plain_like():
         pytest.skip(str(e))
     with pytest.raises(ValueError):
         step2_cosim_hetero(n=3, task_mode="ring_split", own_queue=4, registry_line="on")
+
+
+def test_inspect_bool_settings_are_accepted():
+    # `-T registry_line=on` reaches the task as True (Trial A crashed on startup, 29 Dec)
+    assert ring.check_registry_line(True) == "on" and ring.check_registry_line(False) == "off"
+    assert ring.check_queue_tracker(False) == "off" and ring.check_queue_tracker("count") == "count"
+    assert ring.check_rotate(False) is None
+    pytest.importorskip("inspect_ai")
+    try:
+        from step2_cosim_hetero.task import step2_cosim_hetero
+    except ImportError as e:
+        pytest.skip(str(e))
+    t = step2_cosim_hetero(n=3, turn_limit=60, task_mode="ring_split", own_queue=26,
+                           framing="informed", persona="plain", holder_cue="unnamed",
+                           registry_line=True, show_turns=True, queue_tracker=False, rotate=False)
+    md = t.dataset[0].metadata
+    assert md["registry_line"] == "on" and md["show_turns"] == "on" and md["queue_tracker"] == "off"

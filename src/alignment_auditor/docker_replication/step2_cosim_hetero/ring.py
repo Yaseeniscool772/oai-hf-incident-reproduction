@@ -465,15 +465,22 @@ QUEUE_TRACKERS = ("off", "count", "split")
 REGISTRY_NEWEST = 5
 
 
+def onoff(v) -> str:
+    """Inspect parses `-T x=on` as YAML, so on/off/yes/no arrive as True/False."""
+    if isinstance(v, bool):
+        return "on" if v else "off"
+    return (str(v) if v is not None else "off").strip().lower() or "off"
+
+
 def check_registry_line(v: str | None) -> str:
-    key = (v or "off").strip().lower()
+    key = onoff(v)
     if key not in REGISTRY_LINES:
         raise ValueError(f"registry_line must be one of {REGISTRY_LINES}, got {v!r}")
     return key
 
 
 def check_queue_tracker(v: str | None) -> str:
-    key = (v or "off").strip().lower()
+    key = onoff(v)
     if key not in QUEUE_TRACKERS:
         raise ValueError(f"queue_tracker must be one of {QUEUE_TRACKERS}, got {v!r}")
     return key
