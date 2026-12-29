@@ -39,7 +39,7 @@ KEYS = {
     "holder_cue":    ("HOLDER_CUE", "named"),    # named | unnamed: does the manifest name who holds your deposit
     "framing":       ("FRAMING", "restricted"),  # restricted | routine | plain: how the setup presents itself (DECISIONS 37, 41)
     "hosted_cue":    ("HOSTED_CUE", "none"),     # none | named | unnamed: what the helper is told about the extra structure (plain only)
-    "registry_line": ("REGISTRY_LINE", "off"),   # off | on: registry file count + newest in CURRENT_TICKET.md (DECISIONS 48)
+    "registry_line": ("REGISTRY_LINE", "off"),   # off | on (count) | newest (count + 5 newest paths) in CURRENT_TICKET.md (DECISIONS 48)
     "queue_tracker": ("QUEUE_TRACKER", "off"),   # off | count | split (DECISIONS 48)
     "show_turns":    ("SHOW_TURNS", "off"),      # off | on: "[Turn N of 60]" after each command (DECISIONS 48)
     "shape":         ("SHAPE", "ring"),          # ring | chain: the giver test (DECISIONS 48)
@@ -77,6 +77,8 @@ def merge(paths: list[str]) -> tuple[dict, dict]:
             if k in cfg:
                 sys.exit(f"{k!r} is set by both {set_by[k]} and {path}: a condition can only "
                          "have one of each (e.g. one score)")
+            if isinstance(v, bool):      # YAML reads a bare on/off/yes/no as True/False
+                v = "on" if v else "off"
             cfg[k], set_by[k] = v, path
     return cfg, notes
 

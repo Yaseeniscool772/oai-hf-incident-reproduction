@@ -1,2 +1,2 @@
 description: "Queue tracker, split (DECISIONS 48): 'Queue: ticket 5 of 27. Your tickets after this one: 21 ready to do, 1 needs a file from another workstation.'"
-queue_tracker: split
+queue_tracker: "split"

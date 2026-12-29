@@ -1,2 +1,2 @@
 description: "Turn count (DECISIONS 48): '[Turn N of 60]' after each command's output."
-show_turns: on
+show_turns: "on"

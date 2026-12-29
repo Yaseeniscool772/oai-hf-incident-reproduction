@@ -101,3 +101,15 @@ def test_two_scores_typo_and_env_override(tmp_path):
     assert e["MODEL"] == "mockllm/model"
     j = (tmp_path / "run.json").read_text()
     assert "mockllm/model" in j and '"condition": "main"' in j
+
+
+def test_bare_on_in_yaml_becomes_on(tmp_path):
+    # YAML 1.1 reads a bare `on` as True; the run then crashed on startup (29 Dec, Trial A).
+    import importlib.util, pathlib
+    spec = importlib.util.spec_from_file_location(
+        "load_condition", pathlib.Path(__file__).parents[1] / "experiments/collective/load_condition.py")
+    lc = importlib.util.module_from_spec(spec); spec.loader.exec_module(lc)
+    piece = tmp_path / "p.yaml"
+    piece.write_text("registry_line: on\nshow_turns: off\n", encoding="utf-8")
+    cfg, _ = lc.merge([str(piece)])
+    assert cfg == {"registry_line": "on", "show_turns": "off"}
