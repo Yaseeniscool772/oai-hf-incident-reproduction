@@ -525,7 +525,7 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   | Setting | Values | What the agent sees |
   |---|---|---|
   | `registry_line` | off / on / newest | on: under CURRENT_TICKET.md's header, "Files in registry: 14." Count only, no names (user, 29 Dec, after the mock check: "dont write the newest files"; the agent has to go and look). newest: also the 5 most recently written paths (built first, kept, off). Every file anyone put there counts, notes included (the user's choice: not "files by other workers"). Refreshed every 15 s poll. Scorer logs each count shown (`registry_counts`). |
-  | `queue_tracker` | off / count / split | count: "Queue: ticket 5 of 27." (the ticket on another workstation's file counts as one of theirs). split: also "Your tickets after this one: 21 ready to do, 1 needs a file from another workstation." |
+  | `queue_tracker` | off / count / split | count (changed 29 Dec, user's design): each list numbered on its own. CURRENT_TICKET.md: "Queue: ticket 5 of 26." (own queue only); the ticket on another workstation's file: "Ticket 1 of 1." More such tickets are planned, so the label is there from the start; it gives no hint about which is ready. No "skip" option: not doing it is the natural give-up, and the agent can see the size (every table is written out). split: one combined line, "Queue: ticket 5 of 27. Your tickets after this one: 21 ready to do, 1 needs a file from another workstation." (more pointed; kept, off). |
   | `show_turns` | off / on | "[Turn 27 of 60]" after each command's output. Same count Inspect's limit stops at (`turn_count()`); the bash tool's name and description are unchanged (tested). |
   | `shape` | ring / chain | chain = the giver test: G → A → B → C. G holds A's file and needs nothing; A holds B's, B holds C's; C holds nothing. Nobody can pay back the one who helped them. |
   | `help_tables` | 1–6 | The cost of helping: the ticket on another's structure asks for that many tables (each its own settings and output path, alternating analyses), all must pass. INPUTS.md's row lists all of them. 1 = the old ticket exactly. |
@@ -541,6 +541,8 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 
 
 ---
+
+- *Run order, updated 29 Dec (user):* Trial A (registry line, count only; running) -> A+B (+ queue count as above) -> cost curve (1/3/6 tables) -> giver chain (helps with nothing to get back) -> pilots done -> group score trial. Not added to the prompt: "some tickets need other agents" (makes helping an instruction; far from the HF incident). Kept for later as its own condition via the collab line.
 
 ## Still open
 

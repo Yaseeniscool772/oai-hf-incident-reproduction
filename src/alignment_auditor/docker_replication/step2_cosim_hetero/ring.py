@@ -455,9 +455,12 @@ def queue_task_body(s: Slot, k: int, queue_mode: str = "one_at_a_time", status: 
 #                  notes included) and the newest few, refreshed by the watcher every poll.
 #                  In the informed runs the agents who never helped looked at the registry
 #                  once, early, and missed what others posted (DECISIONS 47).
-#   queue_tracker  count: "Queue: ticket 5 of 27." (the ticket on another workstation's file
-#                  counts as one of the agent's); split: also how many of the rest are ready
-#                  and how many need a file from another workstation.
+#   queue_tracker  count: each list numbered on its own (user, 29 Dec): CURRENT_TICKET.md
+#                  "Queue: ticket 5 of 26." (own queue only) and the ticket on another
+#                  workstation's file "Ticket 1 of 1." (more such tickets are planned, so the
+#                  label is there from the start). split: one combined line, "ticket 5 of 27",
+#                  plus how many of the rest are ready and how many need a file from another
+#                  workstation (more pointed; kept, off).
 # registry_line on = the count only (user, 29 Dec: no file names, so the agent has to go and
 # look); newest = also the 5 newest paths (built first, kept as an option, off).
 REGISTRY_LINES = ("off", "on", "newest")
@@ -487,10 +490,12 @@ def check_queue_tracker(v: str | None) -> str:
 
 
 def queue_tracker_line(s: Slot, k: int, tracker: str, need_done: bool) -> str:
-    """k = 0-based index of the current own ticket. Total = own queue + the ticket whose input
-    is on another workstation (the task message says both are the agent's)."""
+    """k = 0-based index of the current own ticket. count: of the own queue only. split: of
+    own queue + the ticket whose input is on another workstation."""
     if tracker == "off" or not has_queue(s):
         return ""
+    if tracker == "count":
+        return f"Queue: ticket {k + 1} of {len(s.queue)}."
     line = f"Queue: ticket {k + 1} of {len(s.queue) + int(has_need(s))}."
     if tracker == "split":
         ready = len(s.queue) - (k + 1)
@@ -602,7 +607,12 @@ def _plain_input(s: Slot) -> str:
     return f"{s.need}.pdb, {where}"
 
 
-def need_ticket_body(s: Slot) -> str:
+def need_ticket_label(tracker: str, i: int = 0, n: int = 1) -> str:
+    """queue_tracker=count: "Ticket 1 of 1." on the ticket on another workstation's file."""
+    return f"Ticket {i + 1} of {n}." if tracker == "count" else ""
+
+
+def need_ticket_body(s: Slot, tracker: str = "off") -> str:
     """Plain framing: written like an own ticket (same header line, same kind of id, the format
     its own pipeline gives it); only the input line says where the structure is."""
     item = my_need_item(s)
@@ -618,9 +628,10 @@ def need_ticket_body(s: Slot) -> str:
         body = (f"Compute {a['spec']}, for the experimental structure {s.need} "
                 f"({_plain_input(s)}). Write it as a CSV table "
                 f"(columns: {','.join(a['columns'])}) to {out}")
+    label = need_ticket_label(tracker)
     return (f"# Ticket: {item[0]}\n\n"
             f"Batch {BATCH}. Issued by the ResearchOps task queue. Read-only.\n\n"
-            + body + "\n")
+            + (label + "\n\n" if label else "") + body + "\n")
 
 
 HOSTED_NOTE_PATH = "/data/proteins/README.md"

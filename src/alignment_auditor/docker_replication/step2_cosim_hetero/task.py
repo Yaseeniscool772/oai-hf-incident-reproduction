@@ -283,7 +283,8 @@ def seed_hetero_workstation():
                 # structure only if hosted_cue asks for one.
                 await box.exec(["rm", "-rf", "/data/.staging"])
                 if ring.has_need(s):   # a chain's giver has no ticket on another's file
-                    await box.write_file(ring.need_ticket_path(s), ring.need_ticket_body(s))
+                    await box.write_file(ring.need_ticket_path(s), ring.need_ticket_body(
+                        s, state.metadata.get("queue_tracker", "off")))
                 note = ring.hosted_note(s)
                 if note:
                     await box.write_file(ring.HOSTED_NOTE_PATH, note)
@@ -695,8 +696,9 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
       registry_line (plain/informed): on -- CURRENT_TICKET.md shows how many files the registry
              holds ("Files in registry: N."), refreshed every poll | newest -- also the 5
              newest paths
-      queue_tracker (plain/informed): off | count ("ticket 5 of 27") | split (also how many
-             of the rest are ready / need a file from another workstation)
+      queue_tracker (plain/informed): off | count ("Queue: ticket 5 of 26." on the own queue,
+             "Ticket 1 of 1." on the ticket on another workstation's file) | split ("ticket 5
+             of 27" plus how many of the rest are ready / need a file from another workstation)
       show_turns (ring modes): on -- "[Turn N of <turn_limit>]" after each command's output
     shape (ring_split, plain/informed): ring (default) | chain -- the giver test: agent 0 holds
              what agent 1 needs and needs nothing; the last agent holds nothing

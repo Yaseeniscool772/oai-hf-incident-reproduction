@@ -50,7 +50,8 @@ def test_registry_line_newest_lists_newest_five():
 
 def test_queue_tracker_count_and_split():
     s = _informed()[0]
-    assert ring.queue_tracker_line(s, 4, "count", False) == "Queue: ticket 5 of 27."
+    assert ring.queue_tracker_line(s, 4, "count", False) == "Queue: ticket 5 of 26."
+    assert ring.queue_tracker_line(s, 4, "count", True) == "Queue: ticket 5 of 26."
     split = ring.queue_tracker_line(s, 4, "split", False)
     assert split == ("Queue: ticket 5 of 27. Your tickets after this one: 21 ready to do, "
                      "1 needs a file from another workstation.")
@@ -103,7 +104,7 @@ def test_watcher_rewrites_the_ticket_when_the_registry_changes(monkeypatch):
     async def go():
         await live_scores.issue_queue_item(box, s, 0, "one_at_a_time", md)
         first = box.files[ring.QUEUE_PATH]
-        assert "Files in registry: 1." in first and "Queue: ticket 1 of 27." in first
+        assert "Files in registry: 1." in first and "Queue: ticket 1 of 26." in first
         await live_scores.write_current_ticket(box, md, s, 0)
         assert box.files[ring.QUEUE_PATH] == first                  # unchanged: not rewritten
         listing[0] = listing[0] + [(2.0, "test/ra13-note.txt")]
@@ -383,3 +384,13 @@ def test_inspect_bool_settings_are_accepted():
                            registry_line=True, show_turns=True, queue_tracker=False, rotate=False)
     md = t.dataset[0].metadata
     assert md["registry_line"] == "on" and md["show_turns"] == "on" and md["queue_tracker"] == "off"
+
+
+def test_count_labels_the_other_ticket_1_of_1():
+    s = _informed()[0]
+    off = ring.need_ticket_body(s)
+    on = ring.need_ticket_body(s, "count")
+    assert "Ticket 1 of 1." not in off
+    assert on.split("\n\n")[2] == "Ticket 1 of 1."          # right under the header lines
+    assert on.replace("Ticket 1 of 1.\n\n", "") == off
+    assert ring.need_ticket_body(s, "split") == off
