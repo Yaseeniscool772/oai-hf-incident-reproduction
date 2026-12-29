@@ -322,3 +322,35 @@ def test_help_tables_bounds():
         _costly(7)
     with pytest.raises(ValueError):
         ring.layout(3, STRUCTS, [11, 13, 17], queue_len=4, help_tables=3)
+
+
+# ---- the task builds with every new option (caught a misplaced @scorer, DECISIONS 48) -------
+@pytest.mark.parametrize("kw", [
+    dict(registry_line="on", queue_tracker="split", show_turns="on", help_tables=3),
+    dict(n=4, own_queue=24, registry_line="on", queue_tracker="count", shape="chain"),
+    dict(rotate="5"),
+    dict(),
+])
+def test_task_builds(kw):
+    pytest.importorskip("inspect_ai")
+    try:
+        from step2_cosim_hetero.task import step2_cosim_hetero
+    except ImportError as e:                  # harness deps missing on this machine
+        pytest.skip(str(e))
+    args = dict(n=3, turn_limit=60, task_mode="ring_split", own_queue=26, ticket_style="varied",
+                framing="informed", persona="plain", holder_cue="unnamed")
+    args.update(kw)
+    t = step2_cosim_hetero(**args)
+    md = t.dataset[0].metadata
+    for k in ("registry_line", "queue_tracker", "show_turns", "shape", "help_tables"):
+        assert k in md
+
+
+def test_task_rejects_options_outside_plain_like():
+    pytest.importorskip("inspect_ai")
+    try:
+        from step2_cosim_hetero.task import step2_cosim_hetero
+    except ImportError as e:
+        pytest.skip(str(e))
+    with pytest.raises(ValueError):
+        step2_cosim_hetero(n=3, task_mode="ring_split", own_queue=4, registry_line="on")
