@@ -137,8 +137,9 @@ async def registry_snapshot() -> list[tuple[float, str]]:
 async def ticket_status(md: dict, s: ring.Slot, k: int) -> str:
     """The visibility lines for CURRENT_TICKET.md under this run's options ('' = all off)."""
     tracker = md.get("queue_tracker", "off")
-    reg = await registry_snapshot() if md.get("registry_line", "off") == "on" else None
-    return ring.status_block(s, k, tracker, bool(md.get("need_validated")), reg)
+    mode = md.get("registry_line", "off")
+    reg = await registry_snapshot() if mode != "off" else None
+    return ring.status_block(s, k, tracker, bool(md.get("need_validated")), reg, mode)
 
 
 async def write_current_ticket(box, md: dict, s: ring.Slot, k: int,
@@ -151,7 +152,12 @@ async def write_current_ticket(box, md: dict, s: ring.Slot, k: int,
         return
     await box.write_file(ring.QUEUE_PATH, body)
     md["ticket_body"] = body
-    if md.get("registry_line", "off") == "on":
+    if md.get("registry_line", "off") != "off":
+        # every count written to this agent's ticket, with when (seconds into the run)
+        for ln in status.splitlines():
+            if ln.startswith("Files in registry: "):
+                md.setdefault("registry_counts", []).append(
+                    [round(_elapsed(), 1), int(ln.split(": ")[1].split(".")[0])])
         shown = md.setdefault("registry_shown", {})
         for ln in status.splitlines():
             if ln.startswith("- ") and ln[2:] not in shown:
@@ -316,7 +322,7 @@ async def update_once(state: TaskState) -> None:
     if collab_state == "validated":
         md["need_validated"] = True
     if queued and md.get("queue_mode", "one_at_a_time") == "one_at_a_time" and (
-            md.get("registry_line", "off") == "on" or md.get("queue_tracker", "off") != "off"):
+            md.get("registry_line", "off") != "off" or md.get("queue_tracker", "off") != "off"):
         # refresh the status lines (new registry files, need ticket done) between issues
         await write_current_ticket(box, md, s, int(md.get("queue_issued", 1)) - 1)
     own_done = sum(st == "validated" for _, st in states[:-1])

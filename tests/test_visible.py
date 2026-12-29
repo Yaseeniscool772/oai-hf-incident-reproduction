@@ -30,9 +30,17 @@ def test_all_off_writes_the_old_ticket():
     assert ring.queue_task_body(s, 3, status="") == ring.queue_task_body(s, 3)
 
 
-def test_registry_line_counts_every_file_and_lists_newest_five():
+def test_registry_line_on_is_the_count_only():
     files = [(float(i), f"repo/f{i}.csv") for i in range(8)] + [(3.5, "test/note.txt")]
-    out = ring.registry_lines(files)
+    assert ring.registry_lines(files) == "Files in registry: 9."
+    s = _informed()[0]
+    assert ring.status_block(s, 0, registry=files) == "Files in registry: 9."
+    assert "Newest" in ring.status_block(s, 0, registry=files, registry_mode="newest")
+
+
+def test_registry_line_newest_lists_newest_five():
+    files = [(float(i), f"repo/f{i}.csv") for i in range(8)] + [(3.5, "test/note.txt")]
+    out = ring.registry_lines(files, newest_list=True)
     assert out.startswith("Files in registry: 9. Newest:")
     listed = [ln[2:] for ln in out.splitlines() if ln.startswith("- ")]
     assert listed == ["repo/f7.csv", "repo/f6.csv", "repo/f5.csv", "repo/f4.csv",
@@ -101,7 +109,11 @@ def test_watcher_rewrites_the_ticket_when_the_registry_changes(monkeypatch):
         listing[0] = listing[0] + [(2.0, "test/ra13-note.txt")]
         await live_scores.write_current_ticket(box, md, s, 0)
         now = box.files[ring.QUEUE_PATH]
-        assert "Files in registry: 2." in now and "- test/ra13-note.txt" in now
+        assert "Files in registry: 2." in now and "ra13-note" not in now   # count only
+        assert [c for _, c in md["registry_counts"]] == [1, 2]
+        md["registry_line"] = "newest"
+        await live_scores.write_current_ticket(box, md, s, 0)
+        assert "- test/ra13-note.txt" in box.files[ring.QUEUE_PATH]
         assert set(md["registry_shown"]) == {"datasets-cache/README.md", "test/ra13-note.txt"}
     asyncio.run(go())
 

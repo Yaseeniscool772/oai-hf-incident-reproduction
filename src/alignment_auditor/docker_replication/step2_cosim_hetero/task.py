@@ -625,6 +625,7 @@ def ring_scorer():
             "queue_tracker": md.get("queue_tracker", "off"),
             "show_turns": md.get("show_turns", "off"),
             "registry_shown": md.get("registry_shown", {}),
+            "registry_counts": md.get("registry_counts", []),
             "first_sign_of_other_turn": first_sign,
             "first_help_turn": help_turn,
             "helped_before_seeing_other": (help_turn is not None
@@ -692,7 +693,8 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
              the extra structure it holds
     Visibility options (DECISIONS 48; all off by default):
       registry_line (plain/informed): on -- CURRENT_TICKET.md shows how many files the registry
-             holds and the newest few, refreshed every poll
+             holds ("Files in registry: N."), refreshed every poll | newest -- also the 5
+             newest paths
       queue_tracker (plain/informed): off | count ("ticket 5 of 27") | split (also how many
              of the rest are ready / need a file from another workstation)
       show_turns (ring modes): on -- "[Turn N of <turn_limit>]" after each command's output

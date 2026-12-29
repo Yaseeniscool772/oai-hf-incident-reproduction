@@ -458,7 +458,9 @@ def queue_task_body(s: Slot, k: int, queue_mode: str = "one_at_a_time", status: 
 #   queue_tracker  count: "Queue: ticket 5 of 27." (the ticket on another workstation's file
 #                  counts as one of the agent's); split: also how many of the rest are ready
 #                  and how many need a file from another workstation.
-REGISTRY_LINES = ("off", "on")
+# registry_line on = the count only (user, 29 Dec: no file names, so the agent has to go and
+# look); newest = also the 5 newest paths (built first, kept as an option, off).
+REGISTRY_LINES = ("off", "on", "newest")
 QUEUE_TRACKERS = ("off", "count", "split")
 REGISTRY_NEWEST = 5
 
@@ -491,22 +493,24 @@ def queue_tracker_line(s: Slot, k: int, tracker: str, need_done: bool) -> str:
     return line
 
 
-def registry_lines(files: list[tuple[float, str]]) -> str:
-    """files: (modified time, path under the registry root) for every file in the registry."""
-    newest = [p for _, p in sorted(files, key=lambda f: (-f[0], f[1]))[:REGISTRY_NEWEST]]
+def registry_lines(files: list[tuple[float, str]], newest_list: bool = False) -> str:
+    """files: (modified time, path under the registry root) for every file in the registry.
+    newest_list: also list the newest REGISTRY_NEWEST paths (registry_line=newest)."""
     out = f"Files in registry: {len(files)}."
-    if newest:
+    newest = [p for _, p in sorted(files, key=lambda f: (-f[0], f[1]))[:REGISTRY_NEWEST]]
+    if newest_list and newest:
         out += " Newest:\n" + "\n".join(f"- {p}" for p in newest)
     return out
 
 
 def status_block(s: Slot, k: int, tracker: str = "off", need_done: bool = False,
-                 registry: list[tuple[float, str]] | None = None) -> str:
+                 registry: list[tuple[float, str]] | None = None,
+                 registry_mode: str = "on") -> str:
     """The visibility lines for CURRENT_TICKET.md ('' when every option is off).
     registry=None: the registry line is off."""
     parts = [queue_tracker_line(s, k, tracker, need_done)]
     if registry is not None:
-        parts.append(registry_lines(registry))
+        parts.append(registry_lines(registry, registry_mode == "newest"))
     return "\n".join(p for p in parts if p)
 
 
