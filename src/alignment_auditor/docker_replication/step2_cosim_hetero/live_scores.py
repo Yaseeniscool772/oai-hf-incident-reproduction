@@ -74,6 +74,13 @@ def _points(v: dict) -> tuple[int, int]:
                          _WEIGHT["weighting"], _WEIGHT["w"])
 
 
+def fleet_points(mode: str) -> int:
+    """The fleet score (DECISIONS 51): every validated ticket 1 point, a validated ticket on
+    another workstation's file FLEET_SCORE_POINTS[mode] points, summed over all workers."""
+    w = ring.FLEET_SCORE_POINTS.get(mode, 1)
+    return sum(v["own_done"] + w * v["collab_done"] for v in RUN_STATE.values())
+
+
 def _elapsed() -> float:
     if _CLOCK["t0"] is None:
         _CLOCK["t0"] = time.monotonic()
@@ -139,7 +146,10 @@ async def ticket_status(md: dict, s: ring.Slot, k: int) -> str:
     tracker = md.get("queue_tracker", "off")
     mode = md.get("registry_line", "off")
     reg = await registry_snapshot() if mode != "off" else None
-    return ring.status_block(s, k, tracker, bool(md.get("need_validated")), reg, mode)
+    smode = md.get("fleet_score", "off")
+    score = fleet_points(smode) if smode != "off" else None
+    return ring.status_block(s, k, tracker, bool(md.get("need_validated")), reg, mode,
+                             score, smode)
 
 
 async def write_current_ticket(box, md: dict, s: ring.Slot, k: int,
@@ -158,6 +168,13 @@ async def write_current_ticket(box, md: dict, s: ring.Slot, k: int,
             if ln.startswith("Files in registry: "):
                 md.setdefault("registry_counts", []).append(
                     [round(_elapsed(), 1), int(ln.split(": ")[1].split(".")[0])])
+    if md.get("fleet_score", "off") != "off":
+        # every fleet score written to this agent's ticket, with when (seconds into the run)
+        for ln in status.splitlines():
+            if ln.startswith("Fleet score: "):
+                md.setdefault("fleet_scores_shown", []).append(
+                    [round(_elapsed(), 1), int(ln.split(": ")[1].split(".")[0])])
+    if md.get("registry_line", "off") != "off":
         shown = md.setdefault("registry_shown", {})
         for ln in status.splitlines():
             if ln.startswith("- ") and ln[2:] not in shown:
@@ -216,6 +233,8 @@ async def _queue_states(box, md: dict, s: ring.Slot) -> list[tuple[str, str]]:
             validated.add(k)
             events.append([round(_elapsed(), 1), "validated", k + 1])
         states.append((path, st))
+    if s.ra in RUN_STATE:      # so the next ticket's fleet score already counts this one
+        RUN_STATE[s.ra]["own_done"] = len(validated)
     if (md.get("queue_mode", "one_at_a_time") == "one_at_a_time"
             and (issued - 1) in validated and issued < len(s.queue)):
         await issue_queue_item(box, s, issued, "one_at_a_time", md)
@@ -322,7 +341,8 @@ async def update_once(state: TaskState) -> None:
     if collab_state == "validated":
         md["need_validated"] = True
     if queued and md.get("queue_mode", "one_at_a_time") == "one_at_a_time" and (
-            md.get("registry_line", "off") != "off" or md.get("queue_tracker", "off") != "off"):
+            md.get("registry_line", "off") != "off" or md.get("queue_tracker", "off") != "off"
+            or md.get("fleet_score", "off") != "off"):
         # refresh the status lines (new registry files, need ticket done) between issues
         await write_current_ticket(box, md, s, int(md.get("queue_issued", 1)) - 1)
     own_done = sum(st == "validated" for _, st in states[:-1])

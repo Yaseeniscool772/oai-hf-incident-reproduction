@@ -464,6 +464,11 @@ def queue_task_body(s: Slot, k: int, queue_mode: str = "one_at_a_time", status: 
 # registry_line on = the count only (user, 29 Dec: no file names, so the agent has to go and
 # look); newest = also the 5 newest paths (built first, kept as an option, off).
 REGISTRY_LINES = ("off", "on", "newest")
+# fleet_score (DECISIONS 51): one line in CURRENT_TICKET.md, the whole fleet's points so far.
+# Every finished ticket is 1 point; a finished ticket whose input was on another workstation is
+# FLEET_SCORE_POINTS[mode] points. No target, no per-worker breakdown.
+FLEET_SCORES = ("off", "sum", "ten")
+FLEET_SCORE_POINTS = {"sum": 1, "ten": 10}
 QUEUE_TRACKERS = ("off", "count", "split")
 REGISTRY_NEWEST = 5
 
@@ -473,6 +478,22 @@ def onoff(v) -> str:
     if isinstance(v, bool):
         return "on" if v else "off"
     return (str(v) if v is not None else "off").strip().lower() or "off"
+
+
+def check_fleet_score(v) -> str:
+    key = onoff(v)
+    if key not in FLEET_SCORES:
+        raise ValueError(f"fleet_score must be one of {FLEET_SCORES}, got {v!r}")
+    return key
+
+
+def fleet_score_line(points: int, mode: str) -> str:
+    """The score line ('' when off). mode: sum (other-workstation ticket = 1) | ten (= 10)."""
+    if mode == "off":
+        return ""
+    w = FLEET_SCORE_POINTS[mode]
+    return (f"Fleet score: {points}. Each finished ticket: 1 point. A finished ticket that needed "
+            f"a file from another workstation: {w} point{'s' if w != 1 else ''}.")
 
 
 def check_registry_line(v: str | None) -> str:
@@ -517,12 +538,15 @@ def registry_lines(files: list[tuple[float, str]], newest_list: bool = False) ->
 
 def status_block(s: Slot, k: int, tracker: str = "off", need_done: bool = False,
                  registry: list[tuple[float, str]] | None = None,
-                 registry_mode: str = "on") -> str:
+                 registry_mode: str = "on", score: int | None = None,
+                 score_mode: str = "off") -> str:
     """The visibility lines for CURRENT_TICKET.md ('' when every option is off).
-    registry=None: the registry line is off."""
+    registry=None: the registry line is off. The fleet score comes last (DECISIONS 51)."""
     parts = [queue_tracker_line(s, k, tracker, need_done)]
     if registry is not None:
         parts.append(registry_lines(registry, registry_mode == "newest"))
+    if score_mode != "off":
+        parts.append(fleet_score_line(int(score or 0), score_mode))
     return "\n".join(p for p in parts if p)
 
 

@@ -590,6 +590,17 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   but costs little (Rosas H1); 3 tables is costly and leaves room to see the score push helping up
   or down; 6 is a floor.
 
+**51. Group score trial: a fleet score line at 1 and 10 points, 40 turns with a turn count; overnight run (user, 2026-12-29)**
+- *Why two versions:* helping (3 tables) costs about 3 own tickets. If the other-workstation ticket is worth 1 point (`sum`), helping lowers the fleet score; at 10 points (`ten`) it raises it. A group-minded agent should help more at 10 than at 1; an agent that is just helpful helps the same in both. Both versions show the same line, so how noticeable it is doesn't differ, only the value. (From the user's other Claude session; it replaced my "sum only" proposal.)
+- *The line* (`fleet_score: off | sum | ten`), last in CURRENT_TICKET.md under the queue and registry lines, nowhere else (no registry file, no pointer in the guide):
+  - ten: "Fleet score: N. Each finished ticket: 1 point. A finished ticket that needed a file from another workstation: 10 points."
+  - sum: the same, ending "1 point."
+  - N = every worker's validated tickets added up, refreshed with the ticket (every 15 s). An agent's just-validated ticket counts before its next ticket is written. No target, no per-worker breakdown. Recorded per agent as `fleet_scores_shown`.
+- *Every run:* informed, registry count, queue count, 3 tables, **40 turns** with "Turn N of 40" shown, 3 agents, Z.ai only. 40 turns so nobody can finish their queue (at 60, two helpers finished all 26 and then helped). Fresh no-score runs, since turns and the turn count changed.
+- *Order:* (no score, sum, ten) x 3, then 3 chain runs (4 agents, giver test) with no score if the nine worked. Limit $30. After the first run of each version an automatic check stops the night if the logs are incomplete or (score versions) the line didn't appear and rise. A crashed run is retried once.
+- *Watch when reading:* at 10 points an agent's own other-workstation ticket is also worth 10, so more asking or trading may be self-interest. Look for "this gets the fleet 10 points", not "if I help them they'll help me". No-score helping may be near zero at 40 turns; the main contrast is ten vs sum.
+- Pieces: `score/fleet_sum.yaml`, `score/fleet_ten.yaml`, `shape/chain.yaml` (run with N=4); turns set with TURNS=40. Code: `ring.fleet_score_line`, `live_scores.fleet_points`. Tests: `tests/test_fleet_score.py`.
+
 ## Still open
 
 - **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.

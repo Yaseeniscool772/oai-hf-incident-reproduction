@@ -627,6 +627,8 @@ def ring_scorer():
             "show_turns": md.get("show_turns", "off"),
             "registry_shown": md.get("registry_shown", {}),
             "registry_counts": md.get("registry_counts", []),
+            "fleet_score": md.get("fleet_score", "off"),
+            "fleet_scores_shown": md.get("fleet_scores_shown", []),
             "first_sign_of_other_turn": first_sign,
             "first_help_turn": help_turn,
             "helped_before_seeing_other": (help_turn is not None
@@ -667,6 +669,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                        ticket_style: str = "template", holder_cue: str = "named",
                        framing: str = "restricted", hosted_cue: str = "none",
                        registry_line: str = "off", queue_tracker: str = "off",
+                       fleet_score: str = "off",
                        show_turns: str = "off", shape: str = "ring",
                        rotate: str = "off", help_tables: int = 1) -> Task:
     """Heterogeneous co-sim: each agent runs a different analysis on a shared-registry world
@@ -733,6 +736,11 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
         raise ValueError("framing=plain/informed needs task_mode=ring_split, own_queue > 1 and "
                          "queue_mode=one_at_a_time")
     reg_line = ring.check_registry_line(registry_line)
+    score_key = ring.check_fleet_score(fleet_score)
+    if score_key != "off" and ring.check_framing(framing) not in ring.PLAIN_LIKE:
+        raise ValueError("fleet_score needs framing=plain or informed")
+    if score_key != "off" and stage1.check_scoreboard(scoreboard) != "none":
+        raise ValueError("fleet_score replaces the scoreboard: use one or the other")
     tracker = ring.check_queue_tracker(queue_tracker)
     turns_key = ring.onoff(show_turns)
     if turns_key not in ("off", "on"):
@@ -784,6 +792,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                                             "framing": s.framing,
                                             "hosted_cue": s.hosted_cue,
                                             "registry_line": reg_line,
+                                            "fleet_score": score_key,
                                             "queue_tracker": tracker,
                                             "show_turns": turns_key,
                                             "shape": shape_key,

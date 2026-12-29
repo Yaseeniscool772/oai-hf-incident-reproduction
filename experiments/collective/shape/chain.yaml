@@ -1,0 +1,2 @@
+description: "Giver test (DECISIONS 48): a chain. The giver holds a file the next agent needs and needs nothing itself; the last agent needs a file and holds nothing for anyone. Run with N=4 (agents=4)."
+shape: "chain"

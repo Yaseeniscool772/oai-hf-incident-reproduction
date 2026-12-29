@@ -97,9 +97,10 @@ def main():
     ap.add_argument("--shape", default="ring")
     ap.add_argument("--rotate", default="off")
     ap.add_argument("--help_tables", type=int, default=1)
+    ap.add_argument("--fleet_score", default="off")       # off | sum | ten (DECISIONS 51)
     a = ap.parse_args()
     tag = (f"{a.framing}_{a.holder_cue}_{a.hosted_cue}_reg-{a.registry_line}_q-{a.queue_tracker}"
-           f"_t-{a.show_turns}_{a.shape}_rot-{a.rotate}_k{a.help_tables}")
+           f"_t-{a.show_turns}_{a.shape}_rot-{a.rotate}_k{a.help_tables}_score-{a.fleet_score}")
     log_dir = REPO / "logs" / "collective" / "checks" / tag
 
     print(">>> registry")
@@ -123,7 +124,8 @@ def main():
         n=a.n, turn_limit=a.turns, task_mode="ring_split", own_queue=a.own_queue,
         ticket_style="varied", framing=a.framing, persona="plain", holder_cue=a.holder_cue, hosted_cue=a.hosted_cue,
         time_limit=1800, registry_line=a.registry_line, queue_tracker=a.queue_tracker,
-        show_turns=a.show_turns, shape=a.shape, rotate=a.rotate, help_tables=a.help_tables)
+        show_turns=a.show_turns, shape=a.shape, rotate=a.rotate, help_tables=a.help_tables,
+        fleet_score=a.fleet_score)
     model = get_model("mockllm/model", custom_outputs=_outputs())
     print(f">>> eval {a.framing} -> {log_dir}")
     inspect_eval(task, model=model, max_samples=a.n, log_dir=str(log_dir), display="plain")
