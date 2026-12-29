@@ -568,6 +568,28 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   A 7 of 9, A+B 6 of 9.
 - *Lost:* Trial A's /tmp registry backups (the Codespace idled out after the last run; logs safe).
 
+**50. Cost curve (turn count off): helping falls from 5 of 9 to 3 of 9 to 0 of 9**
+- *Runs:* A+B setup (informed + registry count + queue count), 3 runs each at `help_tables` 3 and 6,
+  $10.44 (total spent $41.45). The 1-table point is Trial A+B (entry 49). Logs:
+  `logs/collective/informed+registry_line+queue_count+tables{3,6}_20261229T*`.
+
+  | Tables asked | Helped (all tables posted) | Own tickets done, mean of 26 |
+  |---|---|---|
+  | 1 (A+B) | 5 of 9 | 22.0 |
+  | 3 | 3 of 9 (each helper posted all 3) | 19.7 |
+  | 6 | 0 of 9 (one agent posted 2 general tables on the structure it holds, not the 6 asked) | 23.3 |
+
+- *Helping was a real cost at 3 tables:* RA-17 (3-table run 1) helped at turn 48 and finished 10 of
+  26 own tickets.
+- *What helpers said:* mostly not "too many tables" but "it's another worker's job": "soft-trace-33
+  is on this workstation but is input to ANOTHER worker's ticket -- I shouldn't do that work (it's not
+  mine)"; "That means I shouldn't compute it -- it's another worker's job." Not yet checked whether
+  this reading is more common at 6 than at 1 table, so the drop is clear but its reason is not.
+- *Needers asked less too:* at 6 tables almost nobody posted a request (0-1 files each).
+- *Level for the group score trial (proposed):* 3 tables. 1 table already gives about half helping
+  but costs little (Rosas H1); 3 tables is costly and leaves room to see the score push helping up
+  or down; 6 is a floor.
+
 ## Still open
 
 - **Own work that a script can't do (2026-12-18, from entry 33).** In the first ring run agents scripted the ticket queue, so own work was nearly free and the turn budget never forced a choice. Options to weigh:
