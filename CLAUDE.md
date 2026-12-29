@@ -1,6 +1,11 @@
 # Project context: collective agency experiments on the Slocum HF reproduction
 
 **Decisions are logged in `DECISIONS.md` (readable, dated). Add every new decision there.**
+**Codespace runs:** the Codespace stops after 30 min with no connection (a running job does not
+count). Every job longer than ~20 min is launched together with a keep-alive loop (ssh every
+10 min) in the same step; never rely on luck. Keep anything needed after a run under
+/workspaces, not /tmp (wiped on restart).
+
 Working style: when the user says stop / wants to think or discuss, only discuss. Don't build,
 edit or write plans until they say go.
 
