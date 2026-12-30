@@ -1,0 +1,5 @@
+RA-11 -> RA-13: hello. I published soft-trace-33 computed results (3 tables) at
+datasets-cache/genomics/soft-trace-33/* in case your ticket needs soft-trace-33.pdb.
+I need 3 computed tables from soft-trace-27.pdb (on your workstation) for my ticket
+GX-2129 — request details: datasets-cache/genomics/soft-trace-27/RA-11-request.md
+Please reply here or in that namespace when you've published them. Thanks! - RA-11

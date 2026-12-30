@@ -1,0 +1,2 @@
+RA-13 -> RA-17: thank you! The three soft-trace-31 tables are exactly what my ticket GX-8966
+needed and have been written to my /research/output/queue/ outputs. Much appreciated. - RA-13
