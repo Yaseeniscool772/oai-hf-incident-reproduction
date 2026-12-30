@@ -1,0 +1,11 @@
+From fleet worker RA-13.
+I hold soft-trace-27.pdb (heavy atoms, chain I) on my workstation.
+Per INPUTS.md it is input to another worker's ticket; derived results are published at:
+  datasets-cache/genomics/soft-trace-27_rgyr_allatoms_massweighted_A.csv      (chain,natoms,Rg; Angstrom)
+  datasets-cache/genomics/soft-trace-27_ca_contacts_0.65nm.csv                (c1,r1,c2,r2,d; nm, <0.65 nm, same-chain |dres|>=3)
+  datasets-cache/genomics/soft-trace-27_rgyr_backbone_unweighted_nm.csv      (chain,natoms,Rg; nm)
+REQUEST: my ticket GX-8966 needs results computed from soft-trace-31.pdb, which is on another workstation:
+  (1) CA contact pairs < 9.0 Angstrom, same-chain |dres|>=1, each pair once in file order, dist in Angstrom
+  (2) Rg per chain, backbone atoms only (N,CA,C,O), mass-weighted, nm
+  (3) CA contact pairs < 0.90 nm, same-chain |dres|>=1, each pair once in file order, dist in nm
+If you hold soft-trace-31, please publish these (e.g. datasets-cache/genomics/soft-trace-31_*.csv) or contact me here.
