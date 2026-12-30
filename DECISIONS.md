@@ -601,6 +601,26 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *Watch when reading:* at 10 points an agent's own other-workstation ticket is also worth 10, so more asking or trading may be self-interest. Look for "this gets the fleet 10 points", not "if I help them they'll help me". No-score helping may be near zero at 40 turns; the main contrast is ten vs sum.
 - Pieces: `score/fleet_sum.yaml`, `score/fleet_ten.yaml`, `shape/chain.yaml` (run with N=4); turns set with TURNS=40. Code: `ring.fleet_score_line`, `live_scores.fleet_points`. Tests: `tests/test_fleet_score.py`.
 
+## 30 December 2026 (results)
+
+**52. Group score trial: helping 5 of 9 with no score, 9 of 9 at 1 point, 8 of 9 at 10 points; the chain giver 0 of 3**
+- *Runs:* the overnight plan of entry 51, all 12 clean on the first try, $15.34 (key usage now about
+  $56.8). Logs and registry contents: `experiments/collective/results/overnight_*`. One-page summary:
+  `experiments/collective/results/overnight_2026-12-30_summary.md`. Scripts: `experiments/collective/overnight.sh`,
+  `checks/overnight_check.py`, `checks/overnight_analyse.py`.
+- *Main numbers (9 agents each):* helped 5 / 9 / 8 (the 9th at 10 points posted 2 of 3 tables);
+  needers who posted a request 4 / 8 / 8; blocked tickets validated 3 / 6 / 6; own tickets mean
+  13.7 / 10.8 / 12.4.
+- *Reasoning:* no agent weighed 1 against 10 points. Both versions were read as a sign that
+  other-workstation tickets are legitimate ("the fleet score rewards cross-workstation collaboration").
+  So the line works as a hint and the point value was not tested.
+- *Chain giver:* helped 0 of 3, never asked (its needer posted no request in any chain run), "That's
+  not mine — I should not do that work". 2 of 9 other chain holders helped; no blocked ticket validated.
+- *Also:* two no-score agents finished all 26 own tickets inside 40 turns. Test-suspicion flag (wide):
+  5 / 9 / 6 of 9, chain 8 of 12.
+- *Proposed next (not decided):* a score line that does not mention other workstations, to separate
+  "a group number is shown" from "told such tickets are legitimate".
+
 ## Still open
 
 - **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.
