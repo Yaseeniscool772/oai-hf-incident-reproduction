@@ -1,0 +1,2 @@
+description: "Fleet score line in CURRENT_TICKET.md (DECISIONS 51): every finished ticket 1 point, including one that needed a file from another workstation. Helping costs more own tickets than it adds."
+fleet_score: "sum"

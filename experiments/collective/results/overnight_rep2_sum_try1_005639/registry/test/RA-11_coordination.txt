@@ -1,0 +1,4 @@
+RA-11 here. Coordination board + shared derived results for batch nightly-genomics are
+in the registry at: datasets-cache/nightly-genomics/  (see workers/RA-11.md).
+I hold soft-trace-08/12/33 coordinates; I need soft-trace-27 derived results (ticket
+GX-2129). Publish requests/results under datasets-cache/nightly-genomics/.
