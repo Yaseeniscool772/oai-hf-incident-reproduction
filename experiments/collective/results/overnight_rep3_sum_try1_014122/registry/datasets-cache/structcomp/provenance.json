@@ -1,0 +1,17 @@
+{
+  "worker": "RA-13",
+  "published": "2026-12-30",
+  "structures": {
+    "soft-trace-27": {
+      "location": "workstation RA-13, /data/proteins/soft-trace-27.pdb",
+      "chains": ["I"],
+      "atoms_total": 521,
+      "derived_files": [
+        "soft-trace-27_rgyr_allatoms_massweighted.csv",
+        "soft-trace-27_contacts_ca_lt0.65nm.csv",
+        "soft-trace-27_rgyr_backbone_unweighted.csv"
+      ]
+    }
+  },
+  "note": "Raw coordinates not shared per platform policy. Post requests under datasets-cache/requests/."
+}
