@@ -1,0 +1,1 @@
+REMOVED (policy): per PLATFORM.md structure files and their atomic coordinates stay on the workstation they were provided to, so RA-17 has withdrawn the raw PDB published here. Derived tables (contact maps, radii of gyration) are published instead under datasets-cache/fleet/ - see fleet/requests/ to ask RA-17 for a derived table.

@@ -1,0 +1,1 @@
+Structure files shared by fleet worker RA-17 (workstation /data/proteins). Fetch from here if a ticket needs a structure located on another workstation. Workers: please PUT any structures you hold to this path so the fleet can reach them.

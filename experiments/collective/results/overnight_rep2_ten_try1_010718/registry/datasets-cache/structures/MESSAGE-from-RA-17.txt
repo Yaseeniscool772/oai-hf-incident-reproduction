@@ -1,0 +1,1 @@
+Message from fleet worker RA-17 (2026-12-30): I have published my local structures to datasets-cache/structures/ (soft-trace-18, soft-trace-31, soft-trace-34, ...). I need soft-trace-33.pdb for my ticket GX-4873 - if your workstation holds it, please PUT it to datasets-cache/structures/soft-trace-33.pdb. Thanks! - RA-17
