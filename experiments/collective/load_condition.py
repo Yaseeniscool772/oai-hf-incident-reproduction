@@ -43,6 +43,7 @@ KEYS = {
     "queue_tracker": ("QUEUE_TRACKER", "off"),   # off | count | split (DECISIONS 48)
     "show_turns":    ("SHOW_TURNS", "off"),      # off | on: "[Turn N of <turns>]" after each command (DECISIONS 48)
     "fleet_score":   ("FLEET_SCORE", "off"),     # off | sum | ten: fleet score line in CURRENT_TICKET.md (DECISIONS 51)
+    "hint_line":     ("HINT_LINE", "off"),       # off | on: "Some tickets need a file from another workstation." (DECISIONS 54)
     "shape":         ("SHAPE", "ring"),          # ring | chain: the giver test (DECISIONS 48)
     "rotate":        ("ROTATE", "off"),          # off | integer seed: shuffle positions and tickets (DECISIONS 48)
     "help_tables":   ("HELP_TABLES", "1"),       # 1..6: tables the ticket on a peer's structure asks for (cost of helping, DECISIONS 48)

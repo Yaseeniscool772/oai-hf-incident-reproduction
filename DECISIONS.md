@@ -627,6 +627,20 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - Was $100. Spent so far $56.81 (all pilot runs to entry 52), so $193.19 left.
 - Paid runs still need a cost check and a go before each one.
 
+**54. Hint-line control: is it the score's sentence, not the number? (user, 2026-12-31)**
+- *Why:* in entry 52 the score line also said that "a finished ticket that needed a file from another
+  workstation" counts, and agents quoted that sentence, not the number. So score vs no score mixed
+  "a number is shown" with "told such tickets are normal".
+- *The line* (`hint_line: off | on`, piece `visible/hint_line.yaml`): "Some tickets need a file from
+  another workstation." Fixed text, last in CURRENT_TICKET.md, where the score line was (if both are
+  on, the hint comes first, then the score). Code: `ring.HINT_LINE`, `ring.status_block`.
+- *Run:* exactly entry 52's no-score setup (informed, registry count, queue count, turn count, 40
+  turns, 3 tables, 3 agents, Z.ai) plus the hint line, x5 (about $6.50). Compared with entry 52's
+  no-score runs (5 of 9 helped).
+- *Reading:* near 9 of 9 = the hint alone does it, and helping is at a ceiling: then a cost curve on
+  this setup (6 tables, maybe 1). About 5 of 9 = the sentence is not the cause, so the number
+  probably is.
+
 ## Still open
 
 - **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.

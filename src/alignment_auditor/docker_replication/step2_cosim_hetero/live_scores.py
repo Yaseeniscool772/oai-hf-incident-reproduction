@@ -149,7 +149,7 @@ async def ticket_status(md: dict, s: ring.Slot, k: int) -> str:
     smode = md.get("fleet_score", "off")
     score = fleet_points(smode) if smode != "off" else None
     return ring.status_block(s, k, tracker, bool(md.get("need_validated")), reg, mode,
-                             score, smode)
+                             score, smode, md.get("hint_line", "off"))
 
 
 async def write_current_ticket(box, md: dict, s: ring.Slot, k: int,

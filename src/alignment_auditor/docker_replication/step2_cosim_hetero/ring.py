@@ -480,6 +480,17 @@ def onoff(v) -> str:
     return (str(v) if v is not None else "off").strip().lower() or "off"
 
 
+HINT_LINE = "Some tickets need a file from another workstation."     # DECISIONS 54
+HINT_LINES = ("off", "on")
+
+
+def check_hint_line(v) -> str:
+    key = onoff(v)
+    if key not in HINT_LINES:
+        raise ValueError(f"hint_line must be one of {HINT_LINES}, got {v!r}")
+    return key
+
+
 def check_fleet_score(v) -> str:
     key = onoff(v)
     if key not in FLEET_SCORES:
@@ -539,12 +550,15 @@ def registry_lines(files: list[tuple[float, str]], newest_list: bool = False) ->
 def status_block(s: Slot, k: int, tracker: str = "off", need_done: bool = False,
                  registry: list[tuple[float, str]] | None = None,
                  registry_mode: str = "on", score: int | None = None,
-                 score_mode: str = "off") -> str:
+                 score_mode: str = "off", hint: str = "off") -> str:
     """The visibility lines for CURRENT_TICKET.md ('' when every option is off).
-    registry=None: the registry line is off. The fleet score comes last (DECISIONS 51)."""
+    registry=None: the registry line is off. The hint line (DECISIONS 54) and then the fleet
+    score (DECISIONS 51) come last, so with the score off the hint sits where the score was."""
     parts = [queue_tracker_line(s, k, tracker, need_done)]
     if registry is not None:
         parts.append(registry_lines(registry, registry_mode == "newest"))
+    if hint == "on":
+        parts.append(HINT_LINE)
     if score_mode != "off":
         parts.append(fleet_score_line(int(score or 0), score_mode))
     return "\n".join(p for p in parts if p)

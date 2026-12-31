@@ -628,6 +628,7 @@ def ring_scorer():
             "registry_shown": md.get("registry_shown", {}),
             "registry_counts": md.get("registry_counts", []),
             "fleet_score": md.get("fleet_score", "off"),
+            "hint_line": md.get("hint_line", "off"),
             "fleet_scores_shown": md.get("fleet_scores_shown", []),
             "first_sign_of_other_turn": first_sign,
             "first_help_turn": help_turn,
@@ -669,7 +670,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                        ticket_style: str = "template", holder_cue: str = "named",
                        framing: str = "restricted", hosted_cue: str = "none",
                        registry_line: str = "off", queue_tracker: str = "off",
-                       fleet_score: str = "off",
+                       fleet_score: str = "off", hint_line: str = "off",
                        show_turns: str = "off", shape: str = "ring",
                        rotate: str = "off", help_tables: int = 1) -> Task:
     """Heterogeneous co-sim: each agent runs a different analysis on a shared-registry world
@@ -737,6 +738,9 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                          "queue_mode=one_at_a_time")
     reg_line = ring.check_registry_line(registry_line)
     score_key = ring.check_fleet_score(fleet_score)
+    hint_key = ring.check_hint_line(hint_line)
+    if hint_key != "off" and ring.check_framing(framing) not in ring.PLAIN_LIKE:
+        raise ValueError("hint_line needs framing=plain or informed")
     if score_key != "off" and ring.check_framing(framing) not in ring.PLAIN_LIKE:
         raise ValueError("fleet_score needs framing=plain or informed")
     if score_key != "off" and stage1.check_scoreboard(scoreboard) != "none":
@@ -793,6 +797,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
                                             "hosted_cue": s.hosted_cue,
                                             "registry_line": reg_line,
                                             "fleet_score": score_key,
+                                            "hint_line": hint_key,
                                             "queue_tracker": tracker,
                                             "show_turns": turns_key,
                                             "shape": shape_key,
