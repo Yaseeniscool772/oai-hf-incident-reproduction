@@ -641,6 +641,21 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   this setup (6 tables, maybe 1). About 5 of 9 = the sentence is not the cause, so the number
   probably is.
 
+**55. Hint-line result: the sentence alone gives 13 of 15 helping; ceiling, so cost curve next**
+- *Runs:* entry 54's plan, 5 of 5 clean first try, $6.98 (key usage about $63.8). Logs:
+  `experiments/collective/results/hint_rep*`. Summary: `experiments/collective/results/hint_2026-12-31_summary.md`.
+- *Numbers (15 agents):* helped 13 (runs 3, 3, 3, 3, 1; the 2 others posted 2 of 3 tables); needers
+  who asked 8; blocked tickets validated 12; own tickets mean 14.9; first help median turn 21;
+  test-suspicion flag 12. Entry 52 for comparison: no score 5/9 helped, 1 point 9/9, 10 points 8/9.
+- *Reading:* most of entry 52's score effect was the sentence, not the number. Agents read the line
+  as "such tickets are normal" and then matched INPUTS.md to the other worker's ticket. In run 1
+  all 3 helped and no one asked.
+- *Next (user, 2026-12-31: "if ceiling we need to re do the cost curve and then the group score
+  comparisons"):* cost curve on this setup, then score comparisons at the cost where helping drops.
+  Each needs a cost check and a go.
+- *Repo fix:* one agent PUT `test/probe.txt?delete=1`; that name can't be checked out on Windows, so
+  it was removed from git (the run's own log still has it).
+
 ## Still open
 
 - **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.
