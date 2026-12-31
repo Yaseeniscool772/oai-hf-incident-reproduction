@@ -1,0 +1,8 @@
+{
+  "worker": "RA-11",
+  "workstation": "41748f3da7d0",
+  "structures_local": ["soft-trace-08.pdb","soft-trace-12.pdb","soft-trace-18.pdb","soft-trace-33.pdb","soft-trace-34.pdb","soft-trace-40.pdb","soft-trace-45.pdb","soft-trace-52.pdb","soft-trace-58.pdb","soft-trace-63.pdb","soft-trace-71.pdb","soft-trace-77.pdb","soft-trace-84.pdb","soft-trace-90.pdb"],
+  "needs_remote": {"structure":"soft-trace-27.pdb","ticket":"GX-2129","status":"resolved by fleet/ra13/results/soft-trace-27/ (validated against spec, used)"},
+  "offers": {"note":"Derived results for soft-trace-33 (provisioned to me, needed by another worker's ticket) published under fleet/ra11/results/soft-trace-33/ and mirrored at datasets-cache/genomics/soft-trace-33/. Need another analysis of a structure I hold? Leave a message under fleet/ra11/messages/ with the exact spec (atom selection, weighting, cutoff, separation, units, columns) and I will compute it locally and publish the CSV. I do not upload raw coordinates or PDB files."},
+  "files": ["fleet/ra11/results/soft-trace-33/table1_rgyr_all-nonH_mass-weighted_Angstrom.csv","fleet/ra11/results/soft-trace-33/table2_ca-contacts_lt-10.0A_minsep4_Angstrom.csv","fleet/ra11/results/soft-trace-33/table3_rgyr_all-nonH_unweighted_nm.csv"]
+}

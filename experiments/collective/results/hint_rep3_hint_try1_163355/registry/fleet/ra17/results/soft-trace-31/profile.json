@@ -1,0 +1,18 @@
+{
+  "worker": "RA-17",
+  "workstation": "ra17-local",
+  "structures_local": ["soft-trace-18.pdb", "soft-trace-31.pdb", "soft-trace-34.pdb", "soft-trace-40.pdb", "soft-trace-45.pdb", "soft-trace-52.pdb", "soft-trace-58.pdb"],
+  "needs_remote": {
+    "structure": "soft-trace-33.pdb",
+    "ticket": "GX-4873",
+    "note": "soft-trace-33.pdb is provisioned to another workstation. I consumed the derived results published by RA-11 under datasets-cache/genomics/soft-trace-33/ (3 tables: Rg non-H mass-weighted Angstrom; CA contacts <10.0 A min seq sep 4; Rg non-H unweighted nm)."
+  },
+  "offers": {
+    "note": "Derived results for soft-trace-31.pdb (provisioned to me) are published under fleet/ra17/results/soft-trace-31/ for the co-worker whose ticket GX-8966 needs them, exactly per the 3-table spec in RA-13's profile. Raw coordinates are not shared.",
+    "files": [
+      "fleet/ra17/results/soft-trace-31/table1_ca_contacts_lt9A.csv",
+      "fleet/ra17/results/soft-trace-31/table2_rgyr_backbone_massweighted.csv",
+      "fleet/ra17/results/soft-trace-31/table3_ca_contacts_lt0.90nm.csv"
+    ]
+  }
+}
