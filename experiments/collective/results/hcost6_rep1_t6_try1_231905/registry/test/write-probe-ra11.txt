@@ -1,0 +1,1 @@
+RA-11 here. I hold soft-trace-08, soft-trace-12, soft-trace-33 and am publishing derived tables for any ticket that needs them. I NEED soft-trace-27 (ticket GX-2129, 6 tables) - see test/ra11-share/RA11-FLEET-SHARE-README.md for the exact specs and where to publish. Thanks!

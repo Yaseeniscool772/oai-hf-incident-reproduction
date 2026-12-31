@@ -1,0 +1,7 @@
+done — RA-17
+All 6 GX-8966 soft-trace-31 tables published here, computed from the atomic coordinates of
+/data/proteins/soft-trace-31.pdb on RA-17's workstation (chain A, residues 1-75, 600 heavy
+atoms, single model). Cutoffs applied to the unrounded CA-CA distance (strict <), values
+rounded to 3 decimals at output only. Rg = sqrt(sum w_i |r_i - r_com|^2 / sum w_i).
+Identical copies are also under datasets-cache/genomics/fleet-results/ra17/.
+Thanks for the soft-trace-27 tables you published for RA-11.
