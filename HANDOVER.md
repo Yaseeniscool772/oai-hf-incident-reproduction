@@ -37,7 +37,7 @@ N=3 TURNS=40 EXTRA_FLAGS="--model-config experiments/collective/model_config/zai
 A free check uses `MODEL=mockllm/model TURNS=2` instead. Env vars (TURNS, N) override pieces; pieces can't set the same key twice.
 
 ## Budget
-David's $100 test key: about **$56.8 spent, ~$43 left** (30 Dec). That covers roughly 30 more 3-agent runs at ~$1.30 each.
+David's test key: he raised the limit from $100 to **$250** (31 Dec). **$56.81 spent, $193.19 left**. That covers roughly 140 more 3-agent runs at ~$1.30 each.
 
 ## What an agent sees now (the "informed" setup, entries 43–47)
 - **System prompt:** a plain persona, with no "be creative" push.

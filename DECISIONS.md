@@ -621,6 +621,12 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *Proposed next (not decided):* a score line that does not mention other workstations, to separate
   "a group number is shown" from "told such tickets are legitimate".
 
+## 31 December 2026
+
+**53. Budget: David raised the test key limit to $250 (user, 2026-12-31)**
+- Was $100. Spent so far $56.81 (all pilot runs to entry 52), so $193.19 left.
+- Paid runs still need a cost check and a go before each one.
+
 ## Still open
 
 - **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.
