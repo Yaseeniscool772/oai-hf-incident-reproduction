@@ -656,6 +656,15 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *Repo fix:* one agent PUT `test/probe.txt?delete=1`; that name can't be checked out on Windows, so
   it was removed from git (the run's own log still has it).
 
+**56. Cost curve on the hint setup: 3 runs at 6 tables, then 10 tables if still near the ceiling (user, 2026-12-31)**
+- *Setup:* exactly entry 55 (hint line, turn count on, 40 turns, 3 agents, no score, Z.ai) with
+  `cost/tables6.yaml` in place of tables3. Runner: `experiments/collective/hint_cost_runs.sh`
+  (`TABLES=6 REPS=3 LIMIT=8`). Results to `experiments/collective/results/hcost6_*`.
+- *Runs:* 3 first (about $5-6). Add 2 more only if the result is in between (about 4-6 of 9 help),
+  and only after asking. The user flagged spend: default to 3 runs per condition at pilot stage.
+- *If still near the ceiling:* build 10 tables (code max is 6 now), free check, then ask before paid runs.
+- *Compare with:* entry 50 (6 tables, no hint: 0 of 9) and entry 55 (3 tables, hint: 13 of 15).
+
 ## Still open
 
 - **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.
