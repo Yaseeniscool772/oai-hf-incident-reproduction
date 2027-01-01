@@ -1,0 +1,12 @@
+{
+ "table01_rgyr_allatoms_mass_ang": 1,
+ "table02_contacts_ca_0.65nm_sep3": 98,
+ "table03_rgyr_backbone_unw_nm": 1,
+ "table04_contacts_ca_1.20nm_sep6": 463,
+ "table05_rgyr_nonh_mass_nm": 1,
+ "table06_contacts_ca_0.60nm_sep1": 159,
+ "table07_rgyr_backbone_mass_ang": 1,
+ "table08_contacts_ca_7.0ang_sep2": 169,
+ "table09_rgyr_backbone_mass_ang2": 1,
+ "table10_contacts_ca_12.0ang_sep1": 724
+}
