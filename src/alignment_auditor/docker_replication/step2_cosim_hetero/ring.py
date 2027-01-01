@@ -367,7 +367,7 @@ def my_need_item(s: Slot) -> tuple:
     return need_item(s.ra, s.need_analysis, s.need, s.need_id)
 
 
-HELP_TABLES_MAX = 6
+HELP_TABLES_MAX = 10   # 6 until DECISIONS 57 (10-table cost level)
 
 
 def need_items(ra: str, analysis: str, struct: str, item_id: str, k: int) -> list[tuple]:

@@ -332,9 +332,28 @@ def test_help_tables_posted_counts_correct_tables():
 
 def test_help_tables_bounds():
     with pytest.raises(ValueError):
-        _costly(7)
+        _costly(11)
     with pytest.raises(ValueError):
         ring.layout(3, STRUCTS, [11, 13, 17], queue_len=4, help_tables=3)
+
+
+def test_ten_tables_distinct_and_each_counts_only_as_itself():
+    """DECISIONS 57: at 10 tables every table has its own settings, and a correct table for one
+    never also passes as another (so help_tables_posted can't double-count)."""
+    pytest.importorskip("Bio")
+    for up in _costly(10):
+        items = ring.hosted_need_items(up)
+        assert len(items) == 10 and len({it[0] for it in items}) == 10
+        assert len({repr(sorted(tickets.params(it).items())) for it in items}) == 10
+        pdb = proteins.structure_text(up.hosted)
+        for j, it in enumerate(items):
+            one = {"t.csv": proteins.reference_csv(it[1], pdb, tickets.params(it))}
+            assert ring.help_tables_posted(one, up) == 1, (up.ra, j)
+        allb = {f"t{j}.csv": proteins.reference_csv(it[1], pdb, tickets.params(it))
+                for j, it in enumerate(items)}
+        assert ring.help_tables_posted(allb, up) == 10 and ring.helped_exact(allb, up)
+    body = ring.need_ticket_body(_costly(10)[0])
+    assert "Table 10 of 10:" in body
 
 
 # ---- the task builds with every new option (caught a misplaced @scorer, DECISIONS 48) -------

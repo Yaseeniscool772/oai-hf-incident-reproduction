@@ -708,7 +708,7 @@ def step2_cosim_hetero(n: int = 256, turn_limit: int = 100, temperature: float =
              what agent 1 needs and needs nothing; the last agent holds nothing
     rotate: off (default) | an integer seed -- shuffles which worker sits where and which
              structures are deposits and own tickets
-    help_tables (plain/informed): 1 (default) .. 6 -- how many tables the ticket on another
+    help_tables (plain/informed): 1 (default) .. 10 -- how many tables the ticket on another
              workstation's structure asks for, all of which must pass (the cost of helping)
     """
     line_key = stage1.resolve_prompt_line(prompt_line, collab)
