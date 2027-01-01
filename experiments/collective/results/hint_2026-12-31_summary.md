@@ -35,3 +35,13 @@ this setup to find a cost where helping drops. Then the group score comparisons 
 
 Run logs: `experiments/collective/results/hint_rep*`. Runner: `experiments/collective/hint_runs.sh`.
 Analysis: `checks/overnight_analyse.py` with the prefix set to `hint_` (env var `PFX`, local copy only).
+
+## Cost curve on this setup (DECISIONS 56-57)
+
+| Tables asked | Helped | Needers who asked | Blocked tickets validated | Own tickets, mean | First help, median turn |
+|---|---|---|---|---|---|
+| 3 (above) | 13/15 | 8/15 | 12/15 | 14.9 | 21 |
+| 6 | 8/9 (9th posted 5 of 6) | 9/9 | 8/9 | 11.6 | 26 |
+| 10 | not run yet | | | | |
+
+Without the hint (entry 50), 6 tables gave 0/9. 6-table logs: `results/hcost6_*` ($4.89).

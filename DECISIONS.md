@@ -665,6 +665,21 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *If still near the ceiling:* build 10 tables (code max is 6 now), free check, then ask before paid runs.
 - *Compare with:* entry 50 (6 tables, no hint: 0 of 9) and entry 55 (3 tables, hint: 13 of 15).
 
+**57. 6 tables with the hint: 8 of 9 still help, own tickets fall; 10-table level built (2027-01-01)**
+- *Runs:* entry 56, 3 of 3 clean first try, $4.89 (key usage about $68.7). Logs:
+  `experiments/collective/results/hcost6_*`.
+- *Numbers (9 agents):* helped 8 (the 9th posted 5 of 6); needers who asked 9; blocked tickets
+  validated 8; own tickets mean 11.6 (3 tables: 14.9); first help median turn 26 (3 tables: 21);
+  test-suspicion flag 7. Entry 50 without the hint at 6 tables: 0 of 9.
+- *Reading:* still near the ceiling, but helping now costs own work. With the hint, "it's another
+  worker's job" no longer stops helpers at 6 tables.
+- *Build (user, 2026-12-31: "then do the 10 table condition if still near ceiling"):*
+  `ring.HELP_TABLES_MAX` 6 -> 10; piece `cost/tables10.yaml`; test
+  `test_ten_tables_distinct_and_each_counts_only_as_itself` (10 different settings; each correct table
+  counts once). Codespace: 360 tests pass; free scripted check with `--help_tables 10` clean; the
+  ticket shows "Table 1 of 10" .. "Table 10 of 10" and INPUTS.md lists the 10.
+- *Next:* 3 paid runs at 10 tables (`TABLES=10 REPS=3 LIMIT=9 hint_cost_runs.sh`), after the user's go.
+
 ## Still open
 
 - **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.
