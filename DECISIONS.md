@@ -688,6 +688,12 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
 - *Why the 3 didn't:* both RA-17s that posted nothing cite the turn budget ("turn 27 of 40. 26
   tickets") and put sharing off until "later". The RA-13 with 9 of 10 meant to help ("costs little and
   helps the fleet") and ran out of turns fixing a header. So at 10 tables the cost is felt.
+- *Correction (same day):* helpers batch the tables. They write one script for all of them and upload
+  in one loop, so the real cost barely grows: turns touching the held file per helper, median about 4
+  at 3 tables, 4.5 at 6, 5.5 at 10 (out of 40; these include looking at the file and notes, so the
+  true cost is lower), and helpers' own tickets are not lower. So the drop at 10 is about the
+  *perceived* cost (non-helpers saw "10 tables" and the turn count and put it off), not a real one.
+  Table count is a weak cost lever. Check: `/workspaces/ht.py`-style count from `checks/overnight_analyse.py`.
 - *Curve on the hint setup:* 3 tables 13/15, 6 tables 8/9, 10 tables 6/9.
 - *Next (user's idea, 2027-01-01, not yet decided):* at 10 tables, an individual score ("Your tickets
   finished: N"): does helping drop? Then individual + group ("Fleet tickets finished: N"): does it come
