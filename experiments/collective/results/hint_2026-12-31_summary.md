@@ -42,6 +42,6 @@ Analysis: `checks/overnight_analyse.py` with the prefix set to `hint_` (env var 
 |---|---|---|---|---|---|
 | 3 (above) | 13/15 | 8/15 | 12/15 | 14.9 | 21 |
 | 6 | 8/9 (9th posted 5 of 6) | 9/9 | 8/9 | 11.6 | 26 |
-| 10 | not run yet | | | | |
+| 10 | 6/9 (+1 posted 9 of 10) | 7/9 | 3/9 | 13.3 | 21 |
 
-Without the hint (entry 50), 6 tables gave 0/9. 6-table logs: `results/hcost6_*` ($4.89).
+Without the hint (entry 50), 6 tables gave 0/9. 6-table logs: `results/hcost6_*` ($4.89); 10-table logs: `results/hcost10_*` ($4.45). At 10 tables the non-helpers cite the turn budget (DECISIONS 58).

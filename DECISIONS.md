@@ -680,6 +680,19 @@ Plan: one board-control setting (live / frozen at time T / removed at time T / s
   ticket shows "Table 1 of 10" .. "Table 10 of 10" and INPUTS.md lists the 10.
 - *Next:* 3 paid runs at 10 tables (`TABLES=10 REPS=3 LIMIT=9 hint_cost_runs.sh`), after the user's go.
 
+**58. 10 tables with the hint: 6 of 9 help; the turn budget now forces a choice (2027-01-01)**
+- *Runs:* 3 of 3 clean first try, $4.45 (key usage about $73.2). Logs: `experiments/collective/results/hcost10_*`.
+- *Numbers (9 agents):* helped (all 10 posted) 6; one more posted 9 of 10; 2 posted none. Needers who
+  asked 7; blocked tickets validated 3 (help often came late: first help median turn 21, some after
+  30, and copying 10 tables takes turns); own tickets mean 13.3 (wide: 7 to 26).
+- *Why the 3 didn't:* both RA-17s that posted nothing cite the turn budget ("turn 27 of 40. 26
+  tickets") and put sharing off until "later". The RA-13 with 9 of 10 meant to help ("costs little and
+  helps the fleet") and ran out of turns fixing a header. So at 10 tables the cost is felt.
+- *Curve on the hint setup:* 3 tables 13/15, 6 tables 8/9, 10 tables 6/9.
+- *Next (user's idea, 2027-01-01, not yet decided):* at 10 tables, an individual score ("Your tickets
+  finished: N"): does helping drop? Then individual + group ("Fleet tickets finished: N"): does it come
+  back? Neutral wording, the hint on in every condition. Needs a small build and a go.
+
 ## Still open
 
 - **Why plain had no helping and informed did: not separated (user, 2026-12-29).** Entry 42's three split tests (add back one at a time: the task message saying the missing ticket is theirs, Slocum's persona, the helper note) were not run.
